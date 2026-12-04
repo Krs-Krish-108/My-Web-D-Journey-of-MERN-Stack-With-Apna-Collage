@@ -1,0 +1,421 @@
+# Getting Started with Express
+
+## Summary
+### Flow Summary
+Express (Node.js web framework) ki basics cover hui: server banana, app.listen se port par sunna, res.send se response, app.get/app.post routing, nodemon, path parameters aur query strings.
+
+### Library vs Framework
+- Dono pre-written code hote hain; library ek chhota specific kaam karti hai (jaise Axios API requests ke liye), framework poori app ka structure define karta hai.
+- Library mein control developer ke paas hota hai; framework mein zyada control framework ka hota hai ki code kaise likha jaye. Express ek framework hai.
+
+### Express kya hai aur iske chaar kaam
+- Express ek Node.js web application framework hai jo server side (back end) code likhne mein help karta hai, jo request accept karke response bhejta hai.
+- Chaar major kaam:
+    - Incoming requests ke liye listen karna
+    - Request ko parse karna (text based HTTP request ko JS object mein badalna)
+    - Request ko sahi route se match karna
+    - Suitable response send karna
+- Express npm ka ek package hai jismein server side programming ke tools aur utilities hote hain.
+
+### Setup aur pehla server
+- Steps: khaali folder mein npm init (package.json), phir npm install express, phir index.js file jo server ki tarah act karegi.
+- const express = require("express"); express() function call karke jo object milta hai use convention se app variable mein store karte hain.
+- app.listen(port, callback) web server start karta hai; demo mein port 3000 (baad mein 8080) aur callback mein "App is listening on port" print kiya.
+- Port ek network connection ka logical end point hai, physical ports ya samudri ports ki tarah connection point; 3000 aur 8080 custom servers ke liye common hain.
+- Server continuously chalta rehta hai; Ctrl+C se stop hota hai. Code change ke baad restart zaroori hai, aur request bhejne se pehle server start hona chahiye.
+
+### Requests bhejna aur test karna
+- Browser mein localhost:3000 se apni hi machine ke server ko request jaati hai; "Cannot GET /" ka matlab server chal raha hai par response define nahi hai.
+- Galat port (jaise 3001) par "site cannot be reached" aata hai, yaani us port par koi server nahi hai.
+- Hoppscotch se localhost par request directly nahi jaati; Chrome browser extension install karke interceptor mein "browser extensions" select karna padta hai (github discussion 2051).
+
+### app.use aur res.send
+- app.use har tarah ki request (GET, POST, kisi bhi URL par) ke liye callback chalata hai; callback ko Express request aur response objects deta hai.
+- req object mein bahut saari properties/methods hoti hain; Express text based HTTP request ko is object mein parse karta hai taaki JavaScript samajh sake.
+- res.send versatile hai: string bhejne par content type text/html, JS object bhejne par Express use JSON (application/json) mein badal deta hai, HTML string bhi bhej sakte hain.
+- Ek request ka sirf ek hi response jaata hai; isliye same path par app.use aur app.get dono response nahi bhej sakte.
+
+### Routing
+- Routes URL mein slash ke baad wale paths hain (jaise Amazon par /electronics, npm par /express ya /figlet); alag routes par alag responses aate hain.
+- app.get(path, callback) specific path ki GET request handle karta hai; "/" root path hai. Demo mein /, /apple, /orange define kiye.
+- Undefined path (jaise /mango) par 404 aata hai; "\*" wildcard route se custom response jaise "this path does not exist" bheja ja sakta hai.
+- app.post se same path par POST request ka alag response diya ja sakta hai; app.put jaise methods bhi hain.
+
+### nodemon
+- nodemon code save hote hi server automatically restart karta hai, baar baar stop/start nahi karna padta.
+- Install: npm install -g nodemon (global recommended), check nodemon -v, run nodemon index.js; manual restart ke liye rs.
+- Local install karne par har naye project mein dobara install karna padega.
+
+### Path parameters
+- Instagram jaise sites par crores usernames ke liye alag paths nahi likhe jaate; slash ke baad ka hissa variable ki tarah treat hota hai.
+- Route mein colon se variable define hota hai, jaise /:username/:id; values req.params mein milti hain aur destructure karke use hoti hain.
+- Demo: "/apnacollege/123" par "Welcome to the page of @apnacollege" response, HTML string ke saath bhi bheja.
+
+### Query strings
+- Question mark ke baad aane wale key=value (jaise Google/npm par q=apple) query strings hain; ye req.query mein milti hain.
+- Demo: /search route par q destructure karke "Search results for query" bheja; multiple queries bhi aa sakti hain (q=apple&color=green).
+- Agar q nahi bheji gayi to "Nothing searched" wala alag response bhejne ke liye check lagaya.
+
+## Transcript
+[00:12] Speaker 1: ab next chapter ke andar hum padhne wale hain Express ke baare mein. Express ke baare mein padhne se pehle hum do terms ke baare mein padhenge, jo hain hamari "library" aur "framework". Library hoti hai hamari ek collection of pre-written code, and framework bhi hota hai a set of pre-written code.
+[00:24] Speaker 1:  yaani dono hi aise code hote hain, library aur framework, jo kisi aur ne hamare liye likhe hain aur jisko hum use karte hain. Par inmein kuch key-differences hote hain.
+[00:31] Speaker 1:  jaise library hamare kuch specific tasks ko perform karne ke kaam aata hai. Libraries generally hamara agar bada sa code hota hai, toh usmein ek chhota kaam karne ke liye likhi jaati hain.
+[00:39] Speaker 1:  jaise hamari Axios, jisko humne use kiya tha API requests ke liye, woh ek library hai. Uska kaam hai ki woh API ko request send karne ka kaam karti hai.
+[00:45] Speaker 1:  jabki frameworks hamare overall code ke structure ko define karte hain. Yaani frameworks hamari web application ka structure kaisa dikhna chahiye, us cheez ko define karne ke kaam aate hain.
+[00:54] Speaker 1:  toh jaise Express ho gaya, jise hum padhne wale hain, woh hamara ek framework hai. Waise toh library aur framework thodi si interchangeably use ho jaati hain, par in dono ke beech mein ek khaas difference yahi hota hai ki library code ke kisi chhote part ko control karne ke kaam aati hai, kisi chhote part ko complete karne ke kaam aati hai, aur use hum apne overall code ke andar, overall application ke andar fit in karte hain.
+[01:10] Speaker 1:  jabki frameworks hamare overall code structure ko, web application ke structure ko define karte hain. Yahan par control ki agar baat karein, toh libraries mein hamare upar total control hota hai ki hum libraries ko kahan par use karna chahte hain, kaise use karna chahte hain.
+[01:20] Speaker 1:  jabki frameworks mein kaafi saara control framework ke upar hota hai ki kis tareeqe se code likha jaana chahiye. Toh hum jab Express ki baat karenge, Express hamara ek framework hai.
+[01:28] Speaker 1:  ab Express par aa jaate hain. Express hamara ek Node.js web application framework hai, jo humein help karta hai to make web applications.
+[01:34] Speaker 1:  yaani jo hum server side ki baat karte hain, woh server side ka code likhne ke liye humein Express.js help karta hai.
+[01:39] Speaker 1:  jaise hum apni request-response cycle ki baat karein, toh ek taraf hum pehle hote the client. Client yaani hamara jo front end hota hai, aur ek side hoti thi hamari server ki side, yaani jise hum apna back end kehte the.
+[01:48] Speaker 1:  client kya karta hai? Server ko ek request bhejta hai, aur us request ke basis par server client ko ek response deta hai.
+[01:53] Speaker 1:  toh abhi tak humne jo code likha hai, woh is side ka, yaani front end code likha hai, jiska kaam hota hai request bhejna aur response ko accept karna. Ab hum server side, yaani back end wala code likhenge, jo request accept karega aur request ke hisaab se kisi response ko waapas bhejega.
+[02:06] Speaker 1:  aur Express ka yahi kaam hota hai ki woh humein us server side ki web applications ko banane mein help karta hai. Waise toh Express ke chaar major uses hain, jiske liye hum Express ko use karenge.
+[02:14] Speaker 1:  inmein se sabse pehla hai ki ye listen karta hai for incoming requests. Yaani incoming jitni bhi requests aa rahi hain, chahe woh post requests hain, get requests hain, kisi bhi tareeqe ki requests hain, uske liye woh listen karta hai, yaani sunta hai ki request kab aayegi.
+[02:25] Speaker 1: Doosra kaam hamare Express.js ka hota hai ki wo parse karta hai in requests ko.
+[02:29] Speaker 1: Matlab zaroori nahi hai ki request mein kis tareeqe ka data aayega, par Express us data ko Node.js, yaani JavaScript ke hisaab se parse karta hai.
+[02:35] Speaker 1: Teesra kaam hota hai Express ka to match response with routes. Ab yeh routes kya hote hain?
+[02:41] Speaker 1: Generally jab hum websites ko use karte hain, toh kabhi-kabhi, let's suppose, agar humne likha hai google.com, toh is link ke baad hum likh dete hain slash search ya slash help. Ya is tareeqe se kayi websites pe slash home hota hai.
+[02:52] Speaker 1: Is tareeqe se slash ke baad wala jo bhi naam likha hota hai, ise hum route kehte hain programming mein. Yaani routes, yaani jo alag-alag raaste hain jin par hum request bhej sakte hain.
+[03:00] Speaker 1: Toh request exactly aayi kahan par hai, kaun se path par aayi hai, us path ko request ke sath match karne ka kaam bhi karta hai Express. And iske sath-sath kis tareeqe se suitable response send kiya ja sakta hai, wo kaam bhi karta hai.
+[03:10] Speaker 1: Toh Express ko hum in chaar kaamon ke liye use karenge. Ek hai to listen for incoming request.
+[03:14] Speaker 1: Doosra, us request ko parse karna, use suitable route ke sath match karna, and us request ke hisaab se ek suitable response ko send karna. Toh basically Express hamein help karta hai hamari server side programming ke liye.
+[03:23] Speaker 1: Toh ab shuruwat karte hain ki Express ko hum use kaise kar sakte hain. Ab yeh jo Express hai, yeh hai toh hamara framework, par yeh kahan exist karta hai?
+[03:29] Speaker 1: Express actually npm ke andar hamara ek package hota hai, jise hum npm se install kar sakte hain. Aur is package ke andar hamari different-different tools and utilities hoti hain, jinka kaam hota hai hamari server side programming mein help karna.
+[03:46] Speaker 1: Ab. Ab next hum baat karne wale hain ki kaise hum Express ke sath shuruwat kar sakte hain, yaani kaise hum apni web API create kar sakte hain using Express.
+[03:53] Speaker 1: Uske liye sabse pehle humne ek express directory naam ki directory banayi hai, yaani ek folder banaya hai system ke andar. And sath ke sath humne VS Code ke andar isi folder ko khol liya hai.
+[04:01] Speaker 1: Abhi yeh jo directory hai, yeh completely khaali hai. Toh iske andar hum sabse pehle toh apne npm init karenge, yaani apni package.json ko initialize karenge, aur uske baad hum Express ko install karne wale hain.
+[04:10] Speaker 1: Toh sabse pehle yahan par kar lete hain npm init. Init karenge toh package naam express directory aayega.
+[04:15] Speaker 1: Version wagera sab kuch yehi aayega. Aur author ke andar hum apna naam likh sakte hain.
+[04:19] Speaker 1: And is tareeqe se initialize ho gayi hai hamari directory. Yahan par jakar dekhenge toh hamare paas package.json aa gaya hai.
+[04:24] Speaker 1: Ab iske sath hum npm ki website par ja sakte hain. Aur yahan par jab hum search karenge for express, toh hamare paas aa jayega express ka ye page.
+[04:30] Speaker 1: Is page par jakar installation ki details dekhein toh hum simply likh sakte hain npm install express. Toh hamara express hamare liye install ho jayega.
+[04:38] Speaker 1: Npm install express. Enter karenge.
+[04:43] Speaker 1: Toh ab package.json update ho gaya hai.
+[04:45] Speaker 1: Dependencies mein hamare paas express aa gayi hai. Hamare paas kaafi saare node modules aa gaye hain, jo iske andar sub dependencies sab kuch install ho gaya hai.
+[04:51] Speaker 1: Ab iske sath-sath hum ek file bana lete hain index.js ke naam se.
+[04:55] Speaker 1: Toh hamari index.js file aa gayi.
+[04:57] Speaker 1: Aur iske andar hum express ko use karke apna code likhenge. Toh basically ye jo index.js file hai, ye ek tareeqe se hamare server ki tarah act karne wali hai.
+[05:03] Speaker 1: Ab kaise act karegi, uska code hum dheere-dheere dekhne wale hain. Hum apne npm ke page par jayenge aur yahan par hum chahein toh ye documentation, docs and community ke andar jakar documentation wala page khol sakte hain, jahan humein details milegi ki express ko use kaise karna hai.
+[05:15] Speaker 1: to Express.js.com mein getting started ke andar hum jaenge. To ye installation ke details milenge.
+[05:19] Speaker 1: Hello world wale page par jayenge. Ab is page par akar ye ek basic code humein dikhai dega.
+[05:23] Speaker 1: Aur yahan se humein pata hai ki humein kya karna hai, express ko require karna hai. Toh sabse pehle same cheez kar lete hain.
+[05:28] Speaker 1: Hum likh sakte hain const express is equal to require. Aur require ke andar hum express ko kar lenge require.
+[05:35] Speaker 1: Ab ye jo express humne require kiya hai, ye actually hamara ek function hai, jise hum execute karte hain. Yaani express function ko jab hum execute karenge is tareeqe se, toh ye humein kuch value return karega.
+[05:44] Speaker 1: aur us value ko generally hum ek variable ke andar store karaate hain, jiska naam hone waala hai app. Hum chaahein toh is variable ko kuch aur bhi naam de sakte hain.
+[05:50] Speaker 1: But generally jab bhi by convention hum express ko execute karke jo bhi ye function return karta hai, use app naam ke variable ke andar store karaenge. Ab ye jo app hai, yahi humein hamara server side waali app create karne mein help karega.
+[06:01] Speaker 1: Yaani jo hamaari server side waali web application hogi, use hum isi app ke thur bana rahe honge. Aur ye jo app hai, actually ek object hai.
+[06:08] Speaker 1: Hum kya kar sakte hain? Sabse pehle hum is object ko print karwa sakte hain.
+[06:10] Speaker 1: console.dir karke hum apni app ko print karwa sakte hain.
+[06:14] Speaker 1: Ise kar lete hain clear. And node index.js.
+[06:17] Speaker 1: Toh ye kya hua? App humare liye print ho gayi.
+[06:19] Speaker 1: And iske kaafi saare methods and kaafi saari properties humare paas aa gayi. Toh yahaan par app.route hai, jise hum use kar sakte hain.
+[06:24] Speaker 1: app.use ko use kar sakte hain.
+[06:25] Speaker 1: app.params, jise hum use karenge.
+[06:28] Speaker 1: path ko hum use kar sakte hain. Iske alaawa kayi saari different-different cheezein hain, jinko hum use karne waale hain.
+[06:32] Speaker 1: Toh app ke andar sabse famous cheez, yaani sabse zyaada use hone waala humara ek method hota hai. Ab app.dot listen humara ek aisa function hota hai, jo incoming request ke liye listen karta rehta hai.
+[06:41] Speaker 1: Toh jab humne baat ki thi ki express ka kaam kya hota hai, toh usmein se sabse pehla kaam tha ki express humein help karta hai to listen for incoming request. Ki woh sunta hai baithkar ki incoming request, API request kab aayegi.
+[06:50] Speaker 1: Toh uske liye hum likh sakte hain app.dot listen function.
+[06:53] Speaker 1: And is listen function ke do arguments hain, jo ye leta hai. Ismein se sabse pehla hota hai humara port.
+[06:58] Speaker 1: To uske liye humein ek port define karna padta hai. Let port equal to hum ise rakh sakte hain 3000.
+[07:03] Speaker 1: Ab port ka matlab kya hota hai? Sabse pehla jo hamara parameter aaya app.dot listen mein, wo hoga hamara port.
+[07:08] Speaker 1: Port ka matlab hota hai ek logical end point of a network connection, that is used to exchange information between a web server and a web client. Isko basically hum aise samajh sakte hain ki hamare computer ke andar ports hote hain.
+[07:16] Speaker 1: Wo to hote hain hamare physical ports. Physical ports, yaani jo charger wala wire yahan par lagega.
+[07:20] Speaker 1: Ya hamara dusra agar hamein pendrive koi lagani hai, toh wo isi port ke sath connect hogi. To basically connect karne ke points hain ki agar mujhe apne laptop ke sath kisi aur device ko, koi drive ho gayi, koi pendrive ho gayi, usko agar mujhe connect karna hai, charger wali wire ho gayi, usko connect karna hai, toh usko connect karne ka kya point rahega?
+[07:35] Speaker 1: Kya rasta rahega? Toh use hum physical ports kehte hain apne laptop ke, apne computer ke, apne TV ke.
+[07:39] Speaker 1: Usi tarike se agar hamare sea hote hain, yeh hamara sea samudra hai, yeh hamari land hai. Ab samudra se agar hamein land pe connect karna hai, toh hum alag-alag jagah ports bana dete hain.
+[07:47] Speaker 1: Yaani jahan par ships aate hain aur wahan par dock karte hain, aur wahin par sara saaman jo hai exchange hota hai. Toh yeh bhi kya hai?
+[07:51] Speaker 1: Connection points hain. Waise hi hamare network ke sath bhi connection points hote hain.
+[07:55] Speaker 1: Yaani aise points, end points, jahan par network ke andar connection build ho sakta hai. Ek request aur response wala connection build ho sakta hai.
+[08:02] Speaker 1: Yaani aisa point jahan se hamara client hamare server ke sath baat karega. Ab aise bahut sare ports available hote hain.
+[08:07] Speaker 1: Kuch ports hote hain jo specific kaam ke liye allotted hote hain already. Par generally by default hamara jo 3000 port hota hai, ya ek aur port hota hai hamara 8080 karke.
+[08:15] Speaker 1: Is tarike ke kaafi sare ports hote hain jo available hote hain, jinko hum apne custom servers banane ke liye use kar sakte hain. To abhi ke liye 3000 le lete hain.
+[08:21] Speaker 1: To 3000 hamara ek port number hone wala hai. Aur is port ke upar jab bhi request aayegi, matlab is link ko, is port ko jab bhi access kiya jayega request ke liye, abhi baat karenge kaise access karenge.
+[08:29] Speaker 1: Toh yeh hum ek server side code likhne ki koshish kar rahe hain. Hum basically ek server bana rahe hain, apna pehla server, jiske andar agar koi request aayegi, toh uske liye listen kiya jayega.
+[08:37] Speaker 1: And jaise hi hamara server start hoga, hum ek call back hai, jisko likh sakte hain, aur ye call back bhi execute ho jayega. Is call back ke andar hum console.log karwa sakte hain.
+[08:46] Speaker 1: App is listening on port. Yahan hum chahein toh apna port number bhi likh sakte hain.
+[08:54] Speaker 1: Ye apna port variable hai, jise hum karwa lenge print. Ise kar lete hain save.
+[08:57] Speaker 1: Toh abhi tak kitna code likha humne? Humne express ko require kiya.
+[09:00] Speaker 1: Express require hoti hai. Toh it is basically a function.
+[09:02] Speaker 1: Jisko execute karke uski value hum app ke andar store kara lete hain, jo ek object hoti hai. Us object ke andar kayi sare functions hain.
+[09:08] Speaker 1: Hum chahein toh us object ko print bhi karwa sakte hain. Uske methods dekh sakte hain.
+[09:11] Speaker 1: Uski properties dekh sakte hain. Aur is app object ke andar ek specific method hota hai listen naam se.
+[09:15] Speaker 1: Listen kya karta hai? Listen ek web server banata hai, jo incoming API requests ke liye listen karta hai.
+[09:19] Speaker 1: Aur jaise hi ye web server start ho jayega, hum print karwa dete hain. App is listening on port this.
+[09:23] Speaker 1: Toh is tarike se hame clarity aa jayegi ki hamara server start ho gaya hai ya nahi. Toh ise clear kar lete hain aur apni file ko execute karte hain.
+[09:29] Speaker 1: Execute karte hain. Jaise enter kiya, toh ab hamare paas aa raha hai App is listening on port 3000.
+[09:33] Speaker 1: Ek aur special yahan notice karne wali cheez ye hai ki aisa nahi hai ki console.log karne ke baad ekdam se ye cheez band ho gayi.
+[09:38] Speaker 1: Matlab window band ho gayi aur dobara se hamare paas ye wali cheez aa gayi. Yaani ek tarike se ek process shuru ho gaya hai.
+[09:44] Speaker 1: Continuously yahan par kya hai? Ek hamara server shuru ho gaya hai aur wo server constantly, constantly requests ke liye listen kar raha hai.
+[09:50] Speaker 1: wo server ruk nahi raha hai. Wo listen kare ja raha hai, kare ja raha hai.
+[09:52] Speaker 1: isiliye ye jo process hai, ye khatam nahi hua. Hamara server ek baar start ho gaya, toh use stop karna padega hume explicitly jaake.
+[09:57] Speaker 1: stop karne ke liye hum kya kar sakte hain? Stop karne ke liye hum control plus c ek saath press kar sakte hain.
+[10:02] Speaker 1: yaani is symbol ko saath mein press karenge. Toh ab kya hua?
+[10:05] Speaker 1: ab hamara server stop ho gaya. Toh hum chahein toh server ko kabhi bhi start kar sakte hain.
+[10:08] Speaker 1: toh abhi hamara server start ho gaya aur wo request ke liye abhi listen kar raha hai. Toh ye toh humne server side ka code likh diya ki humne ek server start kar diya apne local system ke upar aur abhi wo request ke liye listen kar raha hai.
+[10:17] Speaker 1: par is server par hum request bhej kaise sakte hain? Is server par request bhejne ke liye hum kisi bhi window ke andar ja sakte hain.
+[10:22] Speaker 1: aur us window ke andar hum likh sakte hain localhost colon 3000. Yaani localhost, yaani ki jis bhi server par hum request daalne ja rahe hain, ye server hamari hi local machine ke andar kaam kar raha hai.
+[10:32] Speaker 1: localhost 3000, agar aap apni machine, apne laptop ya apne computer ke upar search karenge, toh aap mere wala code nahi access kar payenge. Agar aapne apni machine ke upar koi server side code start kiya hai, toh usko aap usi port ke upar access kar payenge.
+[10:43] Speaker 1: jaise ye jo localhost 3000 main likh rahi hoon, matlab main apni hi local machine ke 3000 wale port ke upar jo agar server chal raha hai, usko access karne ki, usko request bhejne ki koshish kar rahi hoon. Aur agar wo server band ho jayega, toh meri request nahi jayegi.
+[10:53] Speaker 1: isko ek baar enter karenge, toh hamare paas yahan par print hokar aa raha hai cannot get slash. Par agar yahi same cheez hum kisi aur window ke andar jakar likhte hain, jaise 3000 ki jagah maine yahan par likh diya 3001 aur maine enter kiya, toh 3001 mein dikhata hai this site cannot be reached ya localhost refused to connect.
+[11:08] Speaker 1: iska matlab hai ki is wale port par abhi kuch kaam nahi chal raha. Yahan par server nahi available hai.
+[11:12] Speaker 1: par server yahan par available hai. Par server kya kar raha hai?
+[11:15] Speaker 1: aapki get request ko accept nahi kar raha. Ye is tareeqe ka ye error aane ka matlab hai ki server toh hai, server toh aapka chal raha hai, par abhi wo aapki request ke liye uske paas koi suitable response nahi hai.
+[11:22] Speaker 1: wo aapko kuch response return nahi kar raha. Toh iska matlab hai hamara server toh yahan par chal raha hai, jo ki humne create kiya tha abhi.
+[11:28] Speaker 1: But abhi woh server kuch response nahi bhej raha. Which is completely right.
+[11:31] Speaker 1: Kyunki humne kya kiya? Localhost 3000 pe sirf ek server banaya hai, jo request ko listen kar raha hai, par kuch response nahi bhej raha.
+[11:36] Speaker 1: Ab hum chahein toh is server ko ek baar band kar dete hain. Aur is server ka hum chahein toh port bhi change kar sakte hain to 8080.
+[11:42] Speaker 1: Isko kar lete hain save. Dobara agar hum bina restart kiye server par ab request bhejenge, yaani localhost 3000 pe bhejenge, toh ab toh aayega site can not be reached.
+[11:48] Speaker 1: Kyun? Kyunki hamara port change ho gaya.
+[11:50] Speaker 1: Port ab hai 8080. Toh ab hamein request kahan par bhejni padegi?
+[11:53] Speaker 1: Ab hamein request 8080 pe bhejni padegi. Enter karenge.
+[11:56] Speaker 1: Toh abhi bhi kya dikha raha hai? Abhi bhi dikha raha hai site can not be reached.
+[11:58] Speaker 1: Isliye dikha raha hai kyunki humne server ko start hi nahi kiya. Toh isliye kabhi bhi request tab nahi bhejni jab hamara server start nahi hai.
+[12:03] Speaker 1: Hamesha ensure karna hai ki hum test karne se pehle ki request ja rahi hai ya nahi ja rahi. Hamesha apne server ko start kar lein.
+[12:07] Speaker 1: Toh server ko start kar lete hain. Ab app is listening.
+[12:10] Speaker 1: Toh ab kya karenge? Dobara jaakar refresh kar lenge.
+[12:12] Speaker 1: Toh ab hamare paas error aa jayega can not get slash. Matlab abhi hamara server toh start ho gaya hai, but response nahi aa raha hai.
+[12:21] Speaker 1: Ab baat karte hain ki agar hamein response bhejna hota hai, toh hum kaise bhej sakte hain? Sabse pehla tareeqa hum use karenge apna app.use ka.
+[12:28] Speaker 1: Yaani app jo hamari object hai, uske andar ek use naam ka method hota hai. Yeh method kya karta hai?
+[12:32] Speaker 1: ye method har tarike ki request, chahe wo get request ho gayi ho, post request ho gayi ho, kisi bhi URL ko humne request bheji hai, sab tarike ki request ko listen karega. And us hisab se iske andar hamara ek call back hai, jo execute hota hai jab hamare server ke paas koi bhi request aati hai.
+[12:45] Speaker 1: jaise let's suppose humne likh diya app.use.
+[12:48] Speaker 1: app.use ke andar hum call back bana rahe hain request and response.
+[12:51] Speaker 1: ye by default iske do parameters hain jo hamesha aate hain. Aur isme hum console.log karwa rahe hain request received.
+[13:00] Speaker 1: iska matlab hai request hamare paas aa gayi hai. To jab bhi is server ke upar, yaani is port ke upar, localhost 8080 par jab abhi koi bhi request aayegi, to jaise hi wo request aayegi, app.use kya karega?
+[13:09] Speaker 1: ye cheez print karwa dega. Kaha print karwayega?
+[13:11] Speaker 1: hamare is console ke upar. Ab abhi ekdam se hum kya karenge?
+[13:14] Speaker 1: request bhejenge. To abhi koi change nahi aayega.
+[13:15] Speaker 1: hum chahein to hopscotch se bhi request bhej sakte hain. Hopscotch se agar hum apne localhost 8080 par request bhejenge aur send karenge, to abhi kya aayega?
+[13:23] Speaker 1: abhi dikhayega can not send request. Ab isme ek aur special cheez, agar hum hopscotch se request bhej rahe hain, toh hopscotch se directly localhost wale URL par request bhejna possible nahi hai.
+[13:31] Speaker 1: usse ek error aayega. Aur error ko solve karne ke liye hame hopscotch ke ek extension ko Chrome ke upar download karna padega.
+[13:36] Speaker 1: yaani ek bahut frequent error hai ki localhost ki API hopscotch ke upar directly access nahi ho sakti. Toh is error ko solve karne ke liye yahan par ye link hai, jis par hum ja sakte hain.
+[13:44] Speaker 1: github.com hopscotch hopscotch discussion 2051. Ab yahan par sabse pehla step hoga ki hum browser extension ek install kar lein, jiska link yahan par aapko diya huva hai.
+[13:51] Speaker 1: ye hopscotch ka browser extension hai. Isko aap install kar sakte hain.
+[13:54] Speaker 1: uske baad hum apni app ko refresh kar sakte hain. And uske baad yahan par is tarike ki window hamare paas available hogi.
+[13:59] Speaker 1: ek baar is photo par thoda sa hum zoom in kar lete hain. is tarike ki interceptor window agar aapke paas available hai, toh usme hame browser extensions ko select karna hai.
+[14:06] Speaker 1: and uske baad jaakar hum refresh kar sakte hain apne page ko. and phir hamara hopscotch kaam karna start kar dega localhost par.
+[14:11] Speaker 1: toh ye hamara error aata hai kyunki localhost ko directly hum hopscotch ke upar access nahi kar sakte. par woh saari cheezein, yaani browser ke upar, bas hame Chrome ke upar ek extension download karna hota hai.
+[14:18] Speaker 1: toh usko humne kar liya hai. abhi hum localhost 8080 par request send karenge.
+[14:21] Speaker 1: toh kya hua? abhi koi change nahi aaya.
+[14:22] Speaker 1: toh actual change laane ke liye hame apne server ko restart karna padega. toh server ko restart karne ke liye hame dobaara likhna padega node index.js.
+[14:30] Speaker 1: toh is tarike se hamara server start ho gaya aur ab changes apply hona start honge. changes kaise apply honge?
+[14:35] Speaker 1: ek baar kya karte hain? normally jaakar apne localhost 8000 8080 ko request bhejte hain.
+[14:41] Speaker 1: toh is tarike se yahan kya ho raha hai? ye bas load hota hua hame dikhai dega.
+[14:44] Speaker 1: actually kuch ho nahi raha yahan par. kuch matlab hame page par hota hua dikhai nahi dega.
+[14:48] Speaker 1: par waapas se jab hum apne code par jaayenge, toh yahan mujhe dikhega request received. yaani hamara ye jo server hai, iske paas ek request aayi.
+[14:54] Speaker 1: woh request kahan se aayi? jab humne browser se request bheji.
+[14:56] Speaker 1: hum same cheez hopscotch mein jaakar kar sakte hain. jaise hi request send karenge, toh yahan loading loading dikhayega kyunki kuch response nahi aa raha abhi.
+[15:02] Speaker 1: lekin woh request receive ho gayi. uska confirmation aa jaayega yahan par.
+[15:05] Speaker 1: dobaara dikha raha hai yahan par request received. and sirf itna hi nahi, agar hum directly ya ise hopscotch pe try karte hain.
+[15:11] Speaker 1: agar hum Hopscotch par localhost 80 ise refresh kar lete hain. Ek baar localhost 8080 slash home ya slash help is tarike ka agar koi URL hai, us par bhi request bhejte hain.
+[15:21] Speaker 1: is tarike ka koi route hai, toh us par request send ki, tab bhi woh request receive hogi. Toh ek third request received hamare paas aa gaya.
+[15:26] Speaker 1: toh is tarike se ab app.use kya kar raha hai?
+[15:29] Speaker 1: listen karke track kar raha hai ki haan, hamare paas request jo hai, woh aa rahi hai. Aur app.use ke andar yeh jo print karwane ka kaam hai, yeh hamara callback kar raha hai.
+[15:35] Speaker 1: aur Express kya karta hai? By default callback ke andar request aur response, yeh do parameters by default Express hi create karta hai.
+[15:41] Speaker 1: ab hame pata chal gaya request receive ho rahi hai. Ab hum baat karenge ki request ke basis par hum response kaise send kar sakte hain.
+[15:52] Speaker 1: ab response send karne ke liye hum apni do objects ko detail mein dekhenge. Ek hai hamari request object, yaani jo hamare request aa raha parameter ke andar, aur ek hai hamari response object, jo hamare parameters ke andar hame function mein callback mein response dikh raha hai.
+[16:04] Speaker 1: ab jab bhi hum API request bhejte hain, yaani yahan par Hopscotch se ya normal browser ke andar jakar, jab bhi hum koi request bhejte hain kisi URL ko, toh hamari jo HTTPS request jaati hai, jo HTTP request hoti hai, yeh basically text based hoti hai. Yaani jo bhi hamare paas hamari request aa rahi hai, woh shuruat mein kya thi?
+[16:19] Speaker 1: ek text based request thi. Par Express kya karta hai?
+[16:21] Speaker 1: Express us request ko ek object ke andar convert kar deta hai. Toh basically yahan kya hua?
+[16:26] Speaker 1: yeh process kya hua? Yeh parsing ka process hua.
+[16:28] Speaker 1: toh Express ke chaar kaam humne discuss kiye the. Isme se sabse pehla tha request ke liye listen karna.
+[16:32] Speaker 1: woh humne dekh liya kaise karta hai. Dusra kaam hota hai request ko parse karna.
+[16:35] Speaker 1: yaani jitni bhi HTTP request hoti hai, yeh saari text based hoti hai. Text based isliye ki dusri language ke andar bhi server likhe hue hain, toh woh bhi inko samajh paaye.
+[16:42] Speaker 1: agar kisi ne Python ke andar server banaya hua hai, kisi ne kisi aur language ke andar server banaya hua hai, kisi ne JavaScript ke andar server banaya hua hai, jaise hum bana rahe hain, toh saare log HTTP request ko listen kar paaye, unhe use kar paaye. Toh isliye woh text based hoti hai.
+[16:53] Speaker 1: par express kya karta hai? Is text based request ko hamari is request object ke andar convert kar deta hai, jo javascript samajh paye.
+[16:59] Speaker 1: to isliye jab hum yahan par print karwayenge console.logs, agar hum apni request print karate hain yahan par.
+[17:04] Speaker 1: server ko dobara se hum restart kar lete hain. Jaise hi ab hopscotch se request bhejenge, toh yahan par ek request object hamare paas print hokar aayegi.
+[17:11] Speaker 1: aur is object ke andar bahut saare methods aur bahut saari properties hoti hain. Aap chahe toh scroll karke dekh sakte hain.
+[17:15] Speaker 1: kaafi saare methods aur kaafi saari properties humein dekhne ko milengi. Aur in properties ko hum use bhi karenge.
+[17:20] Speaker 1: kaafi saari properties hoti hain. Ab yeh toh ho gaya request ke baare mein.
+[17:23] Speaker 1: par hum apne response ko send karne ke liye apni is response object ko use karte hain. Ek baar aa jaate hain apne express ke documentation par.
+[17:30] Speaker 1: is document mein jab hum API reference mein jayenge, yahan pe hum express ke baare mein padh sakte hain. Application ke baare mein, request ke baare mein, response ke baare mein, router ke baare mein.
+[17:37] Speaker 1: humein kya karna hai? Response ko send karna hai.
+[17:38] Speaker 1: toh hum is response par aa jaate hain. Express ke andar responses ko send karne ke liye ek method hota hai response.send.
+[17:43] Speaker 1: ab response.send sends the HTTP response. Yaani HTTP response ko send karega.
+[17:48] Speaker 1: aur yeh kaafi versatile method hai, jo multiple tarike ke responses ko send kar sakta hai. Yaani agar humein response mein sirf ek string bhejni hai, toh woh hum bhej sakte hain.
+[17:54] Speaker 1: agar humein response mein ek array bhejna hai, toh woh hum bhej sakte hain. Agar humein kuch boolean bhejna hai, woh hum bhej sakte hain.
+[17:58] Speaker 1: agar hum chahte hain response mein humein ek object bhejni hai, toh woh hum bhej sakte hain. Toh by default express kya karega?
+[18:03] Speaker 1: us response ko ek JSON representation ke andar change kar dega. Hum chahein toh response ke andar ek string ke andar daal ke HTML ka code bhi bhej sakte hain.
+[18:09] Speaker 1: to alag-alag types ke response hum bhej sakte hain. In responses ko bhejne ke liye hum kya kar sakte hain?
+[18:14] Speaker 1: jahan par bhi hamari request aa rahi hai, jahan par hum detect kar rahe hain ki haan, hamare paas request aa gayi. Itne part ko comment out kar dete hain.
+[18:20] Speaker 1: wahan par hum likh sakte hain response.send. Yaani hamari jo response object hai, uske andar jo send method hai, usko use kar sakte hain ki response mein hum kya bhejna chahte hain.
+[18:27] Speaker 1: Let's suppose hum koi string bhejna chahte hain. This is a basic response.
+[18:31] Speaker 1: string ke andar kuch text likha hua hai. This is a basic response.
+[18:33] Speaker 1: is tarike ka. To ek baar server ko band karte hain.
+[18:36] Speaker 1: clear karte hain. And ise hum kar sakte hain restart.
+[18:39] Speaker 1: to hamara server dobaara restart ho gaya. Ab jaise hi hamara server start ho gaya, hum kya kar sakte hain?
+[18:43] Speaker 1: apne ek normal web page par jaakar search kar sakte hain apne localhost 8080 ke liye. To yahan search karenge.
+[18:48] Speaker 1: to hamare paas ab aa gaya ek text. This is a basic response.
+[18:51] Speaker 1: same cheez hum Hopscotch se kar sakte hain. URL ke andar hum likh sakte hain localhost 8080.
+[18:57] Speaker 1: and hum send kar rahe hain apni request. To hamare paas ye HTML ke andar ek response aa gaya.
+[19:01] Speaker 1: This is a basic response. Aur headers ke andar extra details aayi hain.
+[19:04] Speaker 1: jaise content ki length hamare paas aa gayi. Content ka type hamare paas aa chuka hai.
+[19:07] Speaker 1: and is tarike se hamare paas ek basic response jo hai, wo return hokar aa gaya hai. Hum chahein to is response ke andar hum apni koi object bhi bhej sakte hain.
+[19:14] Speaker 1: lets suppose hum ek object bhejte hain. Is tarike se hum object create kar lenge.
+[19:18] Speaker 1: Hum koi ek fruit hai, jiski information bhej rahe hain. Fruit hamara hai apple.
+[19:22] Speaker 1: And iska color ki hum information bhej sakte hain ki color hai hamara red. And isko kar lete hain save.
+[19:27] Speaker 1: To is tarike se kya hua? Itne part ko hata lete hain.
+[19:30] Speaker 1: To is baar response mein kya jayegi? Response mein ek object jayegi.
+[19:33] Speaker 1: Aur abhi to humne kya kiya? Javascript ki object banayi hai.
+[19:35] Speaker 1: Par express kya karega? Is javascript ki object ko convert kar dega json representation mein.
+[19:39] Speaker 1: To server ko hum dobara se band karke ise restart kar lete hain. Ab kya karenge?
+[19:43] Speaker 1: Wapas se refresh karenge. To is baar response mein hamare paas kya aayi?
+[19:46] Speaker 1: Ye object aayi. Hopscotch se bhi dekhenge.
+[19:48] Speaker 1: Send karenge. To response mein hamare paas ye object aa rahi hai.
+[19:51] Speaker 1: Headers mein jayenge to is baar content type mein hume dikha raha hai application json. Yaani is baar hamare paas json format mein hamara data aaya hai.
+[19:57] Speaker 1: Ab iske alawa hum chahe to html format mein bhi apni response bhej sakte hain. Isko hata lete hain aur response.send mein is baar html response bhejte hain.
+[20:04] Speaker 1: Html response yaani hum apne tags bhej sakte hain. Lets suppose humne koi H1 tag bheja.
+[20:08] Speaker 1: Standard response iske andar hum likh sakte hain. Ya lets make it fruits.
+[20:13] Speaker 1: fruits ke andar humne H1 likh diya aur saath ke saath humne unordered list ek bana di. Jismein ek list item humne create kar diya.
+[20:19] Speaker 1:  Jiske andar apple likha hua hai aur ek aur list item create kar dete hain. Jiske andar hum orange likh rahe hain.
+[20:25] Speaker 1:  In fact is poore ke liye hum ek code bana sakte hain. Let code is equal to ek variable bana lete hain code jiske andar ye poora ka poora HTML code wali hamari jo string hai, ise hum save kar sakte hain.
+[20:34] Speaker 1:  And phir response mein send kar denge hum apna code. Yaani humne heading banayi hai fruits ki.
+[20:39] Speaker 1:  Uske andar ek unordered list banayi hai tags likhkar. List ke andar hamare paas do fruits hain, apple and orange.
+[20:44] Speaker 1:  Aur isko hum send kar rahe hain using response.send. Directly bhi send kar sakte hain.
+[20:48] Speaker 1:  Aise bhi send kar sakte hain. To isko save kar lete hain.
+[20:50] Speaker 1:  Aur apne server ko hum restart karte hain. Server restart ho gaya.
+[20:53] Speaker 1:  Ab apne page se hum request bhejenge. Request send kar di.
+[20:55] Speaker 1:  To hamare paas ek HTML page aa gaya jiske andar fruits hai hamari heading aur ek unordered list hai apple and orange ki. Yahan pe hamare paas aa bhi gaya ki request was received.
+[21:02] Speaker 1:  Same cheez hum hopscotch se try kar sakte hain request send ki. To hamare paas HTML response aaya hai yahan par.
+[21:06] Speaker 1:  Wahi same string. Headers ke andar bhi content type dekhenge toh it was text slash HTML.
+[21:10] Speaker 1:  To is tarike se response.send is function ko hum use karte hain to send a response from our server.
+[21:21] Speaker 1:  Ab next hum baat karne wale hain routing ke bare mein ki routing exactly hoti kya hai? Humne kayi baar code ke andar dekha hoga ki hamare paas websites ke upar multiple routes hote hain.
+[21:28] Speaker 1:  Multiple routes kehne ka matlab hota hai ki jaise agar hum Amazon ki website ka example lein. Amazon.in par ek baar hum jakar dekhte hain.
+[21:35] Speaker 1: To yahan par lets suppose agar hum mobiles ke upar search karte hain. Mobiles pe click karenge toh abhi yahan par kya dikh raha hai?
+[21:39] Speaker 1: Yahan par dikh raha hai www.amazon.in/mobile phons. Agar hum electronics par jaate hain toh ab hame URL ke andar dikhega slash electronics.
+[21:47] Speaker 1: Is tarike se agar hum computers ke upar jayenge toh yahan hame dikhega slash computers and accessories. Toh is tarike se websites ke upar zaroori nahi hai ki ek hi link hai jiske upar saari cheezein available hongi.
+[21:57] Speaker 1: Generally website jo hamari badi websites hoti hain unke upar alag-alag tarike ki cheezein alag-alag routes ke upar available hoti hain. Yaani alag-alag pages ke upar available hoti hain.
+[22:04] Speaker 1: Jaise agar hame home page par jaana hai toh sirf agar hum slash likhte hain toh iska matlab generally hota hai hamara home page. Ya phir agar hum slash home likhte hain toh woh hamara slash home hota hai.
+[22:11] Speaker 1: Agar hame kuch search karna hai toh uske liye hum slash search kar sakte hain. Jaise yahan par agar hum npm par jaayein.
+[22:16] Speaker 1: NPM ke packages ke baad slash express hai toh hum express waale package par chale jayenge. Iski jagah lets suppose agar hum kisi aur package par jaana chahte hain jaise hum figlet par jaana chahte hain toh enter karenge toh slash figlet kya hai?
+[22:26] Speaker 1: Slash figlet hamara ek alag route hai jo hame kahin aur le jayega. Yaani is waale route par jo humne request bheji apne browser se toh usne hame kuch aur response diya.
+[22:33] Speaker 1: Usne hame ek alag web page diya as a response aur express waale route ne hame ek alag response diya as a web page. Toh generally badi websites ke upar hamaare paas different-different routes hote hain jin par hum request bhej sakte hain.
+[22:42] Speaker 1: Toh routing kya hoti hai? Routing is the process of selecting a path for traffic in a network or between or across multiple networks.
+[22:48] Speaker 1: Yaani network ke upar jab bhi hum request bhej rahe hain toh hum kaun se path par request bhej rahe hain? Ye slash search kya hai?
+[22:52] Speaker 1: Hamara ek path hai. Slash kya hai?
+[22:54] Speaker 1: Ek path hai. Slash home kya hai?
+[22:55] Speaker 1: Ek path hai. Slash help kya hai?
+[22:57] Speaker 1: Ek path hai. Toh ek alag path par hum request bhejte hain.
+[22:59] Speaker 1: To hamare paas generally alag responses aate hain. To alag-alag path ke hisab se alag-alag routes ke hisab se hum alag-alag responses kaise bhej sakte hain?
+[23:05] Speaker 1: Abhi to kya hai? Abhi hum app dot use kar rahe hain.
+[23:07] Speaker 1: To jab hum app dot use karte hain aur uske andar response bhejte hain. To ye response hum kisi bhi route ke upar request bhejen.
+[23:12] Speaker 1: Sabke liye ek hi response hamare paas aayega. Jaise lets suppose humne code already likha hua hai.
+[23:16] Speaker 1: Agar hum yahan jaate hain localhost 8080 par. Hum simply is link par gaye.
+[23:19] Speaker 1: Humne request bheji to hamare paas ye response aaya. Agar hum slash fruits karte hain to bhi hamare paas same response aayega.
+[23:25] Speaker 1: Agar hum slash help karte hain to bhi hamare paas same response aayega. Usi tarike se hopscotch se karte hain.
+[23:30] Speaker 1: Agar hum slash help kar dete hain yahan par send karenge to bhi hamare paas same response aayega. Agar hum search karenge to bhi hamare paas same response aayega.
+[23:36] Speaker 1: Par generally aisa nahi hota. Generally alag-alag routes ke hisab se hum alag-alag responses ko send kar rahe hote hain.
+[23:41] Speaker 1: Ab alag-alag routes ke hisab se alag-alag responses bhejne ke liye hum app ke dusre methods ko use kar sakte hain. Jaise agar hum express ki documentation par jaayenge to yahan application ke under hume kaafi saare methods dikhenge.
+[23:50] Speaker 1: Jisme se hamara ye app dot get method hai. Ye method kisi bhi route ke upar agar get request aati hai to uska response dene ke liye kaam aata hai.
+[23:56] Speaker 1: Uske alawa hamara app dot post method hota hai. App dot put method hota hai.
+[23:59] Speaker 1: To hum shuruat karne wale hain apne app dot get method ke saath. To app dot get method ke andar hamare paas do arguments hote hain.
+[24:05] Speaker 1: Sabse pehla argument hai hamara path argument. Path kya karta hai?
+[24:07] Speaker 1: Hamare liye hamara path define karta hai. Yaani kaun se path par kaun se route par hamari request aane wali hai.
+[24:12] Speaker 1: to jaise by default jo root path hota hai wo hota hai slash ki saari ki saari request shuruat mein slash par aati hai. Jaise agar hum netflix.com par jayenge to ye hai meri netflix.com ki site aur wahin par agar humne type kiya netflix.com slash to bhi same matlab matlab slash hame explicitly zaroori nahi hai hamesha dikhai de last mein but slash hamara default path hi hota hai.
+[24:30] Speaker 1: and second jo argument hoga hamare app dot get ke andar wo hota hai hamara callback. Yaani jaise hi request aa gayi request receive hui is path ke upar waise hi ab kya execute hona chahiye wo saari ke saari kaam is callback ke andar likhe hote hain.
+[24:40] Speaker 1: to ek baar likhte hain. App dot use ka kaam hota hai ki saari ki saari request ko listen karta hai.
+[24:44] Speaker 1: par hum app dot use ko kya karenge? Hata denge aur hum app dot get ko use karenge.
+[24:47] Speaker 1: ab saath ke sath response ke baare mein ek aur special cheez ki ek baar mein hum ek hi response bhej sakte hain. Aisa nahi hai ki ek same path ke upar ek request aayi aur uske do response chale gaye.
+[24:56] Speaker 1: hamesha response mein ek hi cheez aati hai. Wo cheez ek single string bhi ho sakti hai.
+[24:59] Speaker 1: wo cheez ek single HTML page bhi ho sakta hai. Wo cheez ek single object bhi ho sakti hai.
+[25:02] Speaker 1: isliye app dot use bhi ek request ke liye response bheje aur app dot get bhi ek request ke liye response bheje. Wo cheez possible nahi hai.
+[25:07] Speaker 1: haan, alag-alag path ke liye alag-alag responses bhej sakte hain. Par same path ke liye alag-alag responses nahi bhej sakte.
+[25:12] Speaker 1: same path ke liye ek hi response send hota hai. To hum app dot get ke andar define kar sakte hain ki jo hamara root path hoga uske liye callback ke andar hamare paas do objects aayengi.
+[25:20] Speaker 1: request and response aur in objects ko hum receive karenge aur is hisaab se hum response ke andar send kar sakte hain. You contacted root path.
+[25:30] Speaker 1: is tareeqe se humne ek response send kar diya. Same cheez hum different routes ke liye kar sakte hain.
+[25:35] Speaker 1: hum likh sakte hain slash apple. To likh sakte hain You contacted apple path and slash orange.
+[25:40] Speaker 1: waise in apple and orange likhne ka koi logic nahi hai. Hum chahe toh yahan par zyada logical cheezein likh sakte hain.
+[25:45] Speaker 1: jaise slash search ya slash help ya slash home. But ye basically ek tareeqa hai dikhane ka.
+[25:49] Speaker 1: ise likh sakte hain you contacted apple path and you contacted orange path taaki hamein clear ho jaaye ki cheezein kaam kaise kar rahi hain. Ek baar apne server ko stop karke ise restart karte hain.
+[25:58] Speaker 1: restart kar liya. Ab jaakar hum apni request ko send karne waale hain.
+[26:01] Speaker 1: to request ko ab humne 8080 pe send kiya to yahaan aaya you contacted root path. Ab apple pe send karenge to apple path and orange par send karenge to hamare paas aayega orange path.
+[26:11] Speaker 1: but orange ke alaawa agar kahin aur send kiya jaise lets suppose hum send karte hain to peach to ab hamare paas error aa jaayega kyunki ab response sirf wahin se aa sakta hai jitne routes hamare paas already defined hain. Jaise lets suppose hopscotch se bhi try karte hain.
+[26:24] Speaker 1: agar humne apple pe response bheja send kiya to hamare paas aaya you contacted apple path aur ab hum mango ka karenge to hamare paas error aa jaayega kyunki mango waala path define nahi hai. To is case mein hamare paas 404 aayega status yaani page not found.
+[26:35] Speaker 1: to is tareeqe se hum routing karte hain. Different-different routes hum define karte hain.
+[26:38] Speaker 1: par agar kisi bhi case mein hum chahte hain ye saare path to hamare specific path define hain. Par maan lo kisi user ne kisi aur jagah request bhej di.
+[26:45] Speaker 1: kisi aur route mein request bhej di jo existing hai. Iske liye agar hum standard response koi apna custom response bhejna chahte hain to uske liye hum likh sakte hain star.
+[26:51] Speaker 1: to is tareeqe se agar hum path mein star likhte hain to star ka matlab hota hai saare ke saare path. Yaani upar jo likh diye upar waale path se agar match ho gaya aur response send ho gaya to to theek hai.
+[26:59] Speaker 1: par baaki ke agar kisi path mein ye cheez match ho gayi yaani star yaani wild card yaani kuch bhi ho sakta hai path. To uske liye agar hum apne specific response bhejna chahte hain to uske liye hum apna callback define kar sakte hain.
+[27:09] Speaker 1: aur callback ke andar hum likh sakte hain response dot send this page ya this path does not exist. Is tareeqe ka hum response likh sakte hain.
+[27:19] Speaker 1: to server ko ek baar dobaara se stop karke restart kar lete hain. And yahaan par aa jaate hain hopscotch par.
+[27:24] Speaker 1: hopscotch par jab hum 8080 par request bhej rahe hain to hamare paas aa gaya root path. Jab apple ko bheja to hamare paas aa gaya apple path.
+[27:29] Speaker 1: par agar hum kisi naye hi fruit ko bhejte hain. Lets suppose we send a request to pineapple to search for information about pineapple.
+[27:35] Speaker 1: to ab hum send karenge request. To ab hamare paas 404 nahi aaya.
+[27:37] Speaker 1: Status to wahi aaya. Koi error nahi aaya.
+[27:39] Speaker 1: Par response mein aaya this path does not exist jo hamara custom response tha jisko humne define kiya tha. To is tarike se agar hum chahte hain ki specific routes ke liye to theek response jaye par dusre cases mein 404 error na jaye.
+[27:51] Speaker 1: Kuch specific error jaye to us case mein hum apne error ko define kar sakte hain using this wild card. Ab jaise humne app.get use kiya hai aise hi hum apna app.post bhi use kar sakte hain.
+[27:59] Speaker 1: To usko dekh lete hain. Hum yahan likh sakte hain app.post aur ise kar dete hain slash aur yahan response mein hum bhejne wale hain you sent a post request to root.
+[28:12] Speaker 1: Isko kar lete hain save. Server ko kar lenge dobara se restart.
+[28:15] Speaker 1: Restart kiya. Is baar Hopscotch par aaye aur is baar hum agar root ko normally request bhejte hain to ye to hoti hai hamari get request.
+[28:21] Speaker 1: Get request mein aaya you contacted root path. Par agar hum yahan se response ka type change kar dein to post aur is baar agar send karein to is baar different response hamare paas aayega.
+[28:28] Speaker 1: You sent a post request to root. To is tarike se alag-alag request type ke hisab se hum app ke alag-alag functions ko use kar sakte hain.
+[28:33] Speaker 1: To send a specific request based on a specific path.
+[28:43] Speaker 1: Ab next hum ek interesting package ke bare mein baat karne wale hain jo hai hamara nodemon. Abhi tak hum kya karte aaye hain?
+[28:48] Speaker 1: Node ke basis par apne server ko start karte aaye hain. Par abhi tak humne ek problem jo hai usko encounter kiya hoga ki baar-baar jab bhi hamein ek chota sa change karna hota hai apne server side ke code ke upar to hamein baar-baar apne server ko stop karna hota hai.
+[28:58] Speaker 1: Use restart karna padta hai. To ye kya hai?
+[29:00] Speaker 1: Ye ek actual problem hai node ke sath. To isliye hum ek aur special package install karenge nodemon.
+[29:05] Speaker 1: Nodemon hamein wo power deta hai jisse hamara server automatically restart ho sakta hai without code changes. Yaani code ke andar jaise hi humne koi naye changes kiye un changes ko save kiya to hamara server automatically restart hota rahega aur baar-baar hamein use stop and start nahi karna padega.
+[29:17] Speaker 1: To nodemon Express ki tarah ek package hota hai npm ke andar. To ise jakar hum search kar sakte hain.
+[29:21] Speaker 1: Yahan par hum search kar lenge for nodemon aur yahan hum chale jayenge. Ise install karne ke liye hum likh sakte hain npm i nodemon.
+[29:29] Speaker 1: To clear kar lete hain. Generally hum nodemon ko globally save karte hain.
+[29:31] Speaker 1: Hum chahe to ise locally save kar sakte hain with npm install nodemon aur hum chahe to ise globally bhi save kar sakte hain. Isko globally save karna ek accha tarika rahega.
+[29:40] Speaker 1: To hum npm install minus g nodemon karne wale hain. To globally har jagah hamara nodemon available hoga.
+[29:45] Speaker 1: Isko check karne ke liye hum likh sakte hain nodemon minus v. To yahan se hamare paas hamare nodemon ka version print ho jayega.
+[29:50] Speaker 1: Yaani jo hamara installation hai woh successful raha. Aur ab agar hame server ko start karna hai to uske liye hum likh sakte hain nodemon index.js yaani node ki jagah ab hum nodemon likh rahe honge.
+[30:00] Speaker 1: Jaise hi enter karenge ab yahan dikhai de raha hai ki humne is nodemon ke version ko install kiya hai. Jab bhi hame nodemon ko restart karna ho hum rs type kar sakte hain.
+[30:07] Speaker 1: Aur isne kya kiya? Hamare server ko start kar diya hai.
+[30:09] Speaker 1: Server ko start kar diya. Ab lets suppose hamare app.get mein agar hamare paas get request aati hai root path mein toh hum yahan par likhna chahte hain hello I am root.
+[30:17] Speaker 1: Is tarike se humne response yahan par change kar diya. Ab jaise hi hum is response ko save karenge waise hi kya hua?
+[30:22] Speaker 1: Hamara nodemon wala server apne aap start ho gaya. To hame yahan se server ko stop and start nahi karna pada.
+[30:26] Speaker 1: Automatically server restart ho gaya. To ye restarting yahan pe likha hua aa raha hai.
+[30:30] Speaker 1: And jaise hi restart ho gaya waise hi hamare naye changes apply karne start ho jayenge. To is baar jab hum apne ko bhejenge 8080 ko to hamare paas aayega hello I am root.
+[30:38] Speaker 1: To hamare naye changes ke sath hamare paas response aane wala hai. To isliye nodemon ko hum install karte hain.
+[30:43] Speaker 1: Agar aap kisi aur project ke upar kaam kar rahe hain toh agar aapne locally install karne ka choose kiya toh hamesha yaad rakhna hai jis-jis project ke sath aap kaam karenge wahan par har baar hame use locally reinstall karna padega taaki baar-baar hame hamare server ko restart na karna pade.
+[31:04] Speaker 1: ab next hum baat karne wale hain apne path parameters ke baare mein. Sabse pehle baat karte hain path parameters exactly hote kya hai?
+[31:10] Speaker 1: jaise hum agar jaakar Instagram ke liye search karein. Lets search for Instagram and Instagram ke upar kai saare hamare accounts honge.
+[31:17] Speaker 1: to Instagram ke upar agar humein Facebook ka account dekhna hai toh uske liye hum ja sakte hain is page ke upar. Toh ye Instagram ke upar hamara Facebook ka account aa jata hai.
+[31:25] Speaker 1: ab is account ke upar agar hum URL ko dhang se observe karein toh the link is instagram.com/ Facebook. Aise hi jaakar agar hum Facebook ki jagah lets suppose we type apple toh yahan kya hoga?
+[31:36] Speaker 1: yahan apple ka account khul jayega. Ab agar is apple ki jagah if I type my name which is my username Shraddha Khapra toh yahan kya hoga?
+[31:43] Speaker 1: yahan Shraddha Khapra ka account khul jayega aur yahan jaakar if I type microsoft toh yahan kya hoga? Microsoft ka account khul jayega.
+[31:50] Speaker 1: ab Instagram ke upar toh karodon accounts available hain. Karodon username available hain.
+[31:53] Speaker 1: toh iska kya ye matlab hai ki hamari jo server wali file hai uske upar bahut saare is tareeqe se paths likhe hue hain. Toh iska ye matlab bilkul bhi nahi hai kyunki karodon paths kisi developer ne baith ke ek single file ke upar nahi likhe.
+[32:03] Speaker 1: aise cases mein kya hota hai? Aise cases mein yahan par jahan par ye microsoft aaya hai ya jahan par apple aaya hai, Facebook aaya hai toh generally hum apne path ke sath kuch variable value send kar sakte hain jinko hum path parameters kehte hain.
+[32:13] Speaker 1: ye variable kya karta hai? Ye variable change hota rehta hai.
+[32:15] Speaker 1: yaani jo hamara username hai koi ho sakta hai aap apne username se Instagram ko request bhejein. Main apne username se Instagram ko request bheju.
+[32:21] Speaker 1: Microsoft apne username se Instagram ko request bheje. Toh Instagram ke upar us request mein kai saari different-different cheezein aa sakti hain.
+[32:26] Speaker 1: toh Instagram kya karta hai? Yahan par slash ke baad jo bhi aayega use as a variable treat karta hai.
+[32:31] Speaker 1: toh jab bhi hum variables ko use karte hain toh unhein hum use karte hain in the form of path parameters. Toh hum apne path parameters define kaise karte hain server ke andar?
+[32:37] Speaker 1: uske liye hum aa jaate hain yahan par aur apne baaki saare links ko ek baar ke liye hum hata lete hain. Toh ek toh hai hamara normal slash link jismein hum keh rahe hain hi I am root aur doosra hum ek link define karenge jismein hum koi variable send karte hain.
+[32:49] Speaker 1: jaise variable send karne ke liye hum likhte hain yahan par colon. Yahan par humne likh diya slash colon and colon ke baad hum kuch bhi likh sakte hain.
+[32:55] Speaker 1: jaise hum yahan par likh sakte hain ki Instagram ka username yahan par aayega. Toh yeh kya ban jayega?
+[32:58] Speaker 1: ye username actually hamara ek variable hai jiski information hamari request ke andar already saved hogi. Hum chahe toh console.log karke print karwa sakte hain request dot params ko.
+[33:09] Speaker 1: toh request dot params kya hai? Request dot params hamare request ke parameters ko dikhata hai ki request ke saath kya-kya parameters send hue.
+[33:15] Speaker 1: toh agar request ke saath is tareeqe ka koi username bhi additional aaya hai toh basically woh params ke andar print ho jayega. Jaise yahan par ise cross kar dete hain aur hopscotch se hum request bhejte hain localhost 8080 ko with the name apna college.
+[33:26] Speaker 1: toh ab yeh apna college kya banega? Yeh apna college hamara username banega jisko variable ki tarah treat kiya jayega.
+[33:31] Speaker 1: request ko send kar dete hain. Abhi response toh post ki jagah hum ise get request karte hain aur request humne kar di send.
+[33:36] Speaker 1: toh abhi toh hamare paas aa raha hai hello I am root. But uske saath-saath yeh aa gaya hello I am root.
+[33:41] Speaker 1: but uske saath-saath hamare request ke parameters bhi print hue hain. Yeh parameters print hue hain hamare yahan par.
+[33:45] Speaker 1: yaani username apna college hamare paas print hua hai. Iske alawa hum chahe toh multiple parameters aur bhej sakte hain.
+[33:50] Speaker 1: jaise hum username ke saath agar apni koi ID bhi bhejte hain. Let's suppose hamari ID hai 1 2 3.
+[33:54] Speaker 1: yahan pe hume use define karna padega slash ID. Toh yeh colon username yaani hamara ek username variable aayega aur yeh username kuch bhi ho sakta hai aur uske saath mein hamari ek ID aayegi aur yeh ID bhi kuch bhi ho sakti hai.
+[34:03] Speaker 1: toh yahan jakar ab hum send karenge apna college 1 2 3 ke liye request humne send ki. Achha ise hum save kar lete hain file ke andar.
+[34:11] Speaker 1: restart kar liya and dobara se humne request send ki toh is baar response toh aa gaya hamare paas hello I am root but uske saath-saath yahan par hamari request dot params print hua hai jiske andar ek parameter hai hamara username aur ek parameter hai hamari ID toh is tareeqe ke andar request ke andar jo bhi yeh extra additional information hamare variables aate hain path parameters aate hain inko hum use kar sakte hain abhi toh humne bas inhe print karwaya hai hum chahe toh inhe ek alag variable
+[34:30] Speaker 1: ke andar store karwa sakte hain ek username naam ka variable le lete hain username aur apna ek id naam ka variable le lete hain is equal to request dot params toh request ke andar se ye hamare parameters username and id ke andar store ho jayenge store ho jayenge and phir jab hum response send karenge toh hum response mein send karne wale hain welcome to the page of yahan par likh dete hain page of ise keh dete hain @ and yahan par hum print karwa denge apne username ka
+[34:55] Speaker 1: naam to ye hamara username print ho gaya isko kar lete hain save and is bar jab hum apna college ko request bhejenge to yaha aega welcome to the page of apna college ab yaha to sirf print hokar a raha hai baki generally Instagram kaise kaam karta hoga Instagram response mein pura ka pura ek HTML template ek pura ka pura page bhejta hoga hoga jiske andar fir infation aur jyada requests jaati hain sub request and fir apna college wala jo account hai uski infation fill now if I
+[35:45] Speaker 1: want to search for apple to wo request send karenge to ab hum apple ke page par aa gaye ab hame Google ke page par jana hai to hum Google ko request bhej sakte hain send kiya to welcome to the page of Google to is tarike se alag-alag username ab chahe to hum kuch bhi username daal sakte hain jaise agar main chahun to apna username bhi agar maine dala to us username ke hisab se hamare paas ek response jarur aa jaega to is tarike se hamare path
+[36:04] Speaker 1: parameters kaam karte hain aur ye to ho gaye sirf string responses hum chahe to ek HTML code bhi bhej sakte hain yani yaha par ek variable banate hain ek variable banate hain ek HTML ki hum string bana sakte hain aur puri ki puri string hum bhej sakte hain ya isko HTML string keh dete hain h1 tag hum bhej denge aur h1 tag ke andar hum apna sara ka sara code jo hai wo likhne wale hain yaha par aa gaya yaha par aa gaya is tarike se and
+[36:28] Speaker 1: yaha hum send karenge isko kar lete hain save aur ab hum yaha par local host par request bhejenge hum 8080 par request bhejte hain to to yahi standard response aega but lets suppose hum apni request bhejne wale hain apna college ko 1 2 3 uske baad ID enter kiya to yaha agaya welcome to the page of yaha par hum kal ko chahe to we can create a Instagram page for delta enter kiya welcome to the page of delta to is tarike se hamari request kaam karti
+[36:52] Speaker 1: hai aur is tarike se custom pages generate hote hain ab ab next hum baat karne wale hain query strings ke bare mein jaise humne already dekha hua hai ki Google par hum kuch bhi search karte hain to wo ek query string ke andar chala jata hai jaise if I search for apple to yaha par kya hua URL ke andar hamare paas aata hai something called q equal to apple to ye kya hai ye hamari query string hai query strings ko already hum padh chuka hain aisa hi
+[37:14] Speaker 1: similar chiz NPM ke sath hoti hai jaise NPM mein agar hum yaha par kuch search karte hain let's suppose humne express search kiya to jaise hi hum enter karenge agar hum URL ko notice karein to URL mein query string yani question mark ke baad aata hai q equal to express to yaha q equal to express ki jagah agar hum koi aur package likh dete hain let's suppose humne likha figlet to ye kya karega figlet wala search page hame dikhayega yaha par hum likh dete hain nodemon
+[37:33] Speaker 1: to ye hame nodemon wala search page dikhayega to is tarike se q equal to something hamari query string hoti hai to ab URL ke andar agar humne request kiya hai with some query string to un query strings ke liye request ko hum kaise handle karenge ab query strings ke liye request ko handle karne ke liye hum ek naya path create kar sakte hain app dot get slash search to search ka example le lete hain aur search ke andar hum kya karenge search ke andar hum ek
+[37:55] Speaker 1: naya callback create karenge request response aur iske andar hum sabse pehle to print karane wale hain console dot log hamari request dot query request dot query kya hai request dot query ke andar hamari sari ki sari wo queries print hokar hamare paas aa jaengi jo ek request ke sath aati hain to query strings mein jitni bhi queries aayi hain wo sari ki sari is parameter ke andar hame mil jaengi aur sath mein hum response mein abhi ke liye send kar dete hain success isko kar lete
+[38:19] Speaker 1: hain save ya success ki jagah abhi dikhate hain no results kyunki hamari search ka link hai to usme hum no results dikhane wale hain to yaha par wapas aa gaye apne hopscotch par local host 8080 mein hum jayenge slash search mein aur yaha par question mark ke baad let's suppose agar hum ek q equal to query bhejna chahte hain ki hame search karna hai for apple isko kar lete hain send to yaha aa raha hai no results aur wapas se console mein jayenge to yaha query
+[38:41] Speaker 1: hamare liye print ho gayi query mein kya tha q query aayi jiske andar value hai hamari apple hum chahe to bina iske bhi ise bhej sakte hain bina iske send kar sakte hain aur is bar kya print hua is bar simply hamare paas apple print hua hum chahe to multiple cheezein bhi bhej sakte hain query string mein and likhte hain and uske baad hum likhte hain hame kaun si apple chahiye color mein hame chahiye green color ki apple send karenge aur yaha par is bar do query
+[39:01] Speaker 1: strings aayi color mein hai green and q mein hai apple to is tarike se parameters ke andar jo hum additional infation bhejte hain in the form of query strings wo infation app dot get ke andar request object mein aati hai aur request object ke query parameter mein akar store ho jati hai aur ab hum chahe to is query parameter se values ko extract kar sakte hain to uske liye decon struct kar lete hain variables ke andar store karate hain let's suppose humne ek single request hame receive karni
+[39:23] Speaker 1: hai jo hum q ke andar store karvayenge ise save kar lete hain aur response ke andar kya bhejenge response ke andar hum bhejne wale hain these are the search results ya sirf likh dete hain search results for query aur yaha hum likh dete hain apni query ka naam yani q isko kar lete hain save and let's suppose ab hum query bhejte hain q equal to apple ke liye send karenge to hamare paas aa gaya search results for query apple ab hum orange ke liye search results search
+[39:53] Speaker 1: karte hain to search results for orange ab hum let's suppose we search it for pineapple to send karenge search results for pineapple to abhi to yaha par itna jyada sense nahi bana raha hoga kyunki hum fruits ke example le rahe hain but NPM ke andar same chiz hoti hai NPM ke andar jab humne q equal to nodemon search kiya hai to hamari search mein nodemon likha hua aa raha hai jab hum yaha par figlet search karenge to hamare paas search mein yaha par figlet likha hua
+[40:12] Speaker 1: aayega to is tarike se hum chahe to yaha par HTML based response bhi bhej sakte hain jaise ye sari cheez hum chahe to ek h1 tag ke andar likh kar bhej sakte hain isko kar lete hain save and ab agar hum local host par request bhejenge with slash search and iske andar hum q equal to agar hum apple bhejte hain to yaha aayega search results for apple agar hum orange bhejte hain to yaha aayega search result for orange to is tarike se agar hamare URL ke sath hame
+[40:35] Speaker 1: alag-alag query strings milte hain to uske basis par hum bhi apna ek customized response bhej sakte hain from our server and let's suppose agar hamare paas koi aisa case aata hai jisme query exist nahi karti jisme search ke baad kisi ne koi query nahi bheji to yaha par hum check kar sakte hain if query doesn't exist yani not of query us case mein hame ek alag response send karna hai us case mein hum send karna chahte hain ek h1 tag jiske andar hum likh sakte hain
+[40:57] Speaker 1: nothing searched ise save kar lete hain and is bar agar hum orange ke liye search karenge to hume orange milega agar hum lets suppose we search for microsoft to hume microsoft milega but agar q humne likha hi nahi humne khali chhod diya to is case me hamare paas print hokar aa jayega nothing searched yani aapne kuch search hi nahi kiya isliye kuch response nahi aaya varna agar hum kuch search karte to hamare paas response zaroor aata to is tarike se hamara express kaam karta hai express ke
+[41:19] Speaker 1: jo chaar basic uses the yaani request ke liye listen karna us request ko pass karna us request ko route karna and us request ke hisab se suitable responses ko send karna wo sab humne cover kar liya hai aur hum aage aane wale chapters ke andar aur detail mein inhi cheezon ko study karne wale hain.
