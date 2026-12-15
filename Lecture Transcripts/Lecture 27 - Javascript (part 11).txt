@@ -1,0 +1,701 @@
+# Understanding JavaScript Call Stack
+
+## Summary
+### Flow Summary
+Call stack samjhaya gaya: functions ki calls LIFO stack mein add/remove hoti hain, local variables call ke saath khatam hote hain, aur browser Sources tab ke breakpoints se call stack live dekha ja sakta hai.
+
+### Advanced JavaScript ki shuruaat
+- Ab JavaScript ke advanced parts shuru honge, jaise asynchronous nature; topics chhote par complex hain, pehle theory phir practical nuances.
+
+### Stack data structure (LIFO)
+- Stack ek data structure hai jaise plates ya books ka dher: naya item hamesha top par add hota hai aur top se hi remove hota hai.
+- Last-In-First-Out: items 1, 2, 3, 4 add kiye to nikalne ka order 4, 3, 2, 1 hoga.
+
+### Call stack: demo aur hello example
+- Jab bhi function call hota hai, uski call (information ke saath) call stack mein store hoti hai; call khatam hone par stack se hat jati hai.
+- Example: demo() ne hello() ko call kiya; stack mein pehle demo, uske upar hello aaya, phir hello pehle hata, uske baad demo.
+- Console output order: calling demo() function, calling hello function, inside hello function, hello, done and by.
+- Function definition akeli kuch execute nahi karti; har website ka apna internal call stack hota hai jo dikhai nahi deta.
+
+### one, two, three functions ka visualization
+- one() 1 return karta hai, two() one()+one() return karta hai, three() mein let answer = two() + one() aur answer print hota hai.
+- Har call ek stack frame banati hai; total 5 calls: three, two, one, one, one; answer undefined se 3 ban jata hai.
+- answer local (function scope) variable hai jo three ki call ke andar banta hai; call khatam hote hi variable bhi stack se hat jata hai, isliye bahar accessible nahi.
+
+### Browser mein breakpoints se call stack dekhna
+- Debugging yaani code ki problem (bug) line by line dhoondhna; breakpoints details baad mein backend ke time cover honge.
+- Inspect, phir Sources tab, phir app.js kholkar line 14 (three() call) par click karke breakpoint lagaya, aur page refresh kiya.
+- Step into next function call se step-by-step chalne par Call Stack panel mein three, two, one add/remove hote dikhe, jaisa visualize kiya tha.
+- Scope panel mein local variable answer (pehle undefined, phir 3) aur global mein sirf window dikha.
+- Call stack debugging generally tab use hota hai jab code mein phans jayein ya samajh na aaye kaun sa function kise call kar raha hai.
+
+## Transcript
+[00:05] Speaker 1: Hi everyone. To, abhi tak humne Javascript ke andar kaafi saare different-different concepts ko explore kiya hai, humne ek mini project ko banakar dekha hai, humne kayi saari cheezein kiin. Ab hum Javascript ke kuch advanced portions ko explore karne wale hain, including the asynchronous nature of JavaScript.
+[00:17] Speaker 1: Ab asynchronous nature hota kya hai, usko hum dheere-dheere explore karenge, but the point is ki agle kuch parts ke andar hamare paas kuch aise topics aayenge jo dikhne mein hamein complex lag sakte hain, par hum unhein one-by-one tackle karte jaayenge. To ho sakta hai ki abhi jo kuch parts aaye hain, unke kuch-Kuch concepts samajhne mein hamein thoda sa extra time lag raha ho, par woh extra time lagana important hai, isliye please apni himmat banakar rakhna hai.
+[00:34] Speaker 1: Ye topics as such length mein lambe nahi honge, par ye programming ke thode se complex parts ko explore karenge. Par ek baar hum in parts ko samajh jaate hain, inke basics samajh jaate hain, pehle to hum inke basics hi padhenge, inhe theory-wise explore karenge, par baad mein jaakar jab hum inke practical nuances ko explore karenge, tab aur zyada cheezein hamein samajh mein aa rahi hongi.
+[00:47] Speaker 1: Isliye agle kuch parts ke andar bade dhyan se hamein topics ko padhna hai. Ab sabse pehla topic, jiski hum baat karne wale hain, iska naam hai call stack.
+[00:53] Speaker 1: Call stack generally har programming language mein exist karte hain, jahan par hum functions and function calls ke sath deal kar rahe hote hain. Abhi tak humne samajh liya, hamare functions and methods kya hote hain.
+[01:00] Speaker 1: To jab bhi hamare Javascript ke code ke andar functions hote hain, ya functions ko call kiya jata hai, to hamare Javascript mein ek call stack banta hai. To call stack mein hamare do words hain: ek hai call, ek hai stack.
+[01:10] Speaker 1: Call ka matlab hum already jaante hain ki jab hum kisi function ko do parentheses lagakar execute karte hain. Jaise, let's suppose humne koi function banaya, ise naam de dete hain function_hello ya index.html mein nahi, yahan par, ise naam de dete hain function_hello.
+[03:01] Speaker 1: And ye hamare liye print karwayega console.log("hello"). Humne kar diya is function ko save, and ab hum is function ko call kar sakte hain, kuch is tareeqe se.
+[03:11] Speaker 1: To ye kya hai, ye hamari function ki call hai. To call ka matlab hamein already pata hai.
+[03:14] Speaker 1: Ab baat karte hain ki stack kya hota hai. Stack programming ke andar generally ek data structure ko kehte hain.
+[03:18] Speaker 1: Stack hamara generally is tareeqe ka ek structure hota hai, to jab hum use visualize karte hain, is tareeqe ka structure hum visualize karte hain. Stack hota kya hai, waise exactly?
+[03:25] Speaker 1: Humne kayi baar ek ke upar ek ke upar ek ke upar bahut saari books rakhe hue dekhe honge, ya jab bhi ghar mein ek ke upar ek kaafi saari plates rakhi jaati hain, ya hum shaadiyon mein jaate hain to wahan pe ek ke upar ek kaafi saari plates rakhi hoti hain. Use hum kehte hain stack of plates, ya phir books ko hum kehte hain stack of books.
+[03:38] Speaker 1: Jab bhi ek ke upar ek ke upar ek bahut saari layers aa jaati hain, to use stack kaha jata hai. Jaise, kuch is tareeqe ka structure, jahan ye ek cheez aa gayi, iske upar hamari doosri cheez aa gayi, iske upar teesri cheez aa gayi, iske upar chauthi cheez aa gayi, phir paanchvi cheez aa gayi.
+[03:49] Speaker 1: To basically jaise hum CDs ko ek ke upar ek pile up kar sakte hain, ise hum ek stack keh dete hain. To generally programming ke andar bhi ek data structure hota hai, jiska naam hota hai stack.
+[03:57] Speaker 1: To ye jo stack hota hai, ye hamara last-in-first-out data structure hota hai. Ab waise itna zyada detail mein pata hona zaroori nahi hai, but thoda sa, kyunki hum ek acche programmer ban rahe hain, to hamein basic idea hona chahiye ki last-in-first-out ka kya matlab hai.
+[04:09] Speaker 1: Last-In-First-Out ka matlab hai ki jab bhi hamare paas bahut saari plates hoti hain, uske andar agar hamein ek plate aur add karni hai, toh hum generally kya karenge, jitni bhi plate rakhi hui hain, uske upar laakar ek aur plate rakh denge. Toh stack ke andar bhi kuch aisa hota hai.
+[04:19] Speaker 1: Jaise yahan par, Let's suppose humne koi number one item add kar diya, toh woh yahan aa jaayega. Uske baad ek aur item add karna hai, toh woh top pe jaakar add hoga, toh yeh number two wala item aa gaya.
+[04:26] Speaker 1: Ek aur item add karna hai, toh woh third, uske bhi top pe hoga. Ek aur item add karna hai, toh woh fourth par hoga.
+[04:31] Speaker 1: Ab agar hamein in items ko baahar nikalna hai stack se, yaani hamare paas bahut saari kitaabein hain ya bahut saari plates rakhi hui hain, toh generally agar hamein koi plate uthaani hoti hai, shaadiyon mein hum jaate hain, toh plate rakhi hoti hai bahut saari, kahan se uthaate hain? Peeth se toh nahi nikaal rahe hote hum plates, na hi neeche se nikaal rahe hote hain.
+[04:44] Speaker 1: Generally jo bhi stack banta hai plates ka, uske upar se plate uthaayi jaati hai, jisko phir hum use karte hain. Toh vaisa hi stack ke andar hota hai ki jab hamein isme se data baahar nikaalna hota hai, hum sabse top most data baahar nikaalte hain.
+[04:53] Speaker 1: Toh yahan par agar hamein data nikaalna hoga, toh sabse pehle toh hum four wala jo pees hai, use baahar nikaalenge, toh four yahan se hat jaayega. Phir hum yeh three wala pees yahan se baahar nikaalenge, toh yeh three hat jaayega.
+[05:02] Speaker 1: Phir hum two wala pees yahan se baahar nikaalenge, toh yahan se yeh two hat jaayega. Aur phir hum one wala pees yahan se baahar nikaalenge, toh hamare paas yeh one hat jaayega.
+[05:08] Speaker 1: Toh stack se hamein kya pata chala? Ki jo cheez last mein jaati hai, woh sabse pehle aati hai.
+[05:12] Speaker 1: Yaani last mein jo in gaya, woh sabse pehle out aaya. Last mein kaun in gaya tha?
+[05:15] Speaker 1: Last mein humne four ko add kiya tha apne stack mein. Toh sabse pehle nikla bhi kaun?
+[05:19] Speaker 1: Sabse pehle four nikla. Uske baad three nikla, uske baad two nikla, uske baad one nikla.
+[05:22] Speaker 1: Yeh matlab hota hai hamare data structures mein Last-In-First-Out ka, ki jo last mein gaya tha, woh us data structure se first par baahar aaya. Toh yeh basic concept hota hai stack ka ki iske andar elements ko add karte hain, toh elements hamesha top pe add hote hain, aur elements ko remove karte hain, toh bhi woh hamesha top se hi remove ho rahe hote hain.
+[05:35] Speaker 1: Toh itna basic stack ke baare mein humne realize kar liya. Ab baat karte hain ki call stack ka kya matlab hai.
+[05:40] Speaker 1: Aur yahan par humne functions ki kyun baat kari, jab bhi hum stack ki baat kar rahe hain. Toh generally hamare jitne bhi JavaScript ke functions hote hain, unko humne likhna seekh liya hai, methods ko likhna seekh liya hai.
+[05:48] Speaker 1: Ab hamein yeh bhi pata hai ki ek function JavaScript mein doosre function ko call laga sakta hai. Jaise yeh hamara ek hello function hai.
+[05:54] Speaker 1: Ab hum kya karenge, ek aur function bana lete hain. Let's suppose ise hum naam de dete hain demo.
+[05:58] Speaker 1: Demo function kya karta hai? Hamare hello function ko call lagata hai.
+[06:01] Speaker 1: To jab yahan par hum apne demo function ko call lagayenge, jaise hi humne apne demo function ko call lagayi, hum demo function ki baat karenge, iske andar aa jayenge, aur demo function kya karega? Demo function hello function ko call lagayega.
+[06:11] Speaker 1: Phir hum yahan par aa jayenge apne hello function mein, aur hello function kya karega? console.log("hello") ko print karwa dega.
+[06:15] Speaker 1: To hamari screen par jaise hi hum is code ko execute karenge, hello print hokar aayega. Isko dekh bhi lete hain ek baar.
+[06:20] Speaker 1: Pehle to apni index.html ke andar script tag se connect kar lete hain apni files ko. Ise kar lete hain save and refresh.
+[06:30] Speaker 1: To ye kya hua? Hamari console screen ke andar hello aa gaya.
+[06:32] Speaker 1: Infact, is poore process ko hame samajhna hai. To hum yahan par print bhi kar sakte hain: console.log("calling") demo() function.
+[06:43] Speaker 1: Yahan se hame pata chal gaya ki humne demo function ko call lagayi hai. Aur yahan se hame pata chal jayega: calling hello function.
+[06:50] Speaker 1: And yahan hum likh denge inside("hello") function. Isko kar lete hain save.
+[06:57] Speaker 1: And phir hum yahan par wapas aa jayenge. And jaise hi hamari demo wali call complete ho jayegi, ise keh dete hain done by save refresh.
+[07:04] Speaker 1: To yahan par hum poora process samajh sakte hain. Sabse pehle print hokar aaya calling demo() function.
+[07:08] Speaker 1: Ye kyon print hokar aaya? Kyonki normally jo function ki hamari definition hoti hai, uska koi fark nahi padta javascript par, use normally chhod diya jata hai.
+[07:14] Speaker 1: Sabse pehli cheez jo execute hogi, ye hamari console.log hoga, jiski wajah se print hoga calling demo() function. Jo yahan par first line mein aakar print ho gaya hai.
+[07:20] Speaker 1: Uske baad hum jayenge is demo function ki call par. Demo function ki call kya karegi?
+[07:23] Speaker 1: demo function mein jaayegi. Toh hum aa gaye demo function ke andar.
+[07:26] Speaker 1: Jaise hi hum yahaan par aaye, hum dobaara se print karenge calling hello function. Toh yahaan par second line mein print hua calling hello function.
+[07:31] Speaker 1: Phir hum kya karenge? Phir hamaari hello ki call jaayegi.
+[07:33] Speaker 1: Toh hum is hello function ke andar aa jaayenge. Yahaan se hamaari ye waali line sabse pehle print hogi inside("hello") function.
+[07:38] Speaker 1: Toh yahaan print ho gaya inside("hello") function. And uske baad console.log("hello") hum kar denge hello.
+[07:42] Speaker 1: Toh yahaan humne print kar diya hai hello. And uske baad is hello se waapas hum kahaan aa jaayenge?
+[07:46] Speaker 1: Is demo ke andar aa jaayenge.
+[08:26] Speaker 1: Waapas jab demo ke andar aayenge, toh hum dekhenge hello toh hamaara ho chuka hai execute. Toh hum waapas se demo waali call par aa jaayenge.
+[08:30] Speaker 1: Jaise hi demo waali call hamein pata chala complete ho gayi, phir hum print karwa denge done and by. Toh ye last line mein hamaare paas print hokar aa gaya hai done and by.
+[08:36] Speaker 1: Toh is tareeqe se calling jo hai, woh execute hoti hai. Aur ye jo saari calls hoti hain, ye hamaari stack ke andar store hoti hain.
+[08:42] Speaker 1: In calls ke stack ke andar store hone ka matlab kya hai? Stack ke andar store hone ka matlab ye hai ki humne ek function banaaya hamaara hello function, and ek function humne banaaya apna demo function.
+[08:52] Speaker 1: Ab jaise hi hum apne demo ko call lagaate hain, kuch is tareeqe se, toh yahaan par kya hoga? Sabse pehle, jaise hi humne demo ko call lagaayi, hamaare stack ke andar hamaari call store hoti hai.
+[09:00] Speaker 1: Kya store hoti hai? Function ki call store hoti hai.
+[09:05] Speaker 1: Jaise ye ek level, ise hum ek plate samajh sakte hain. Jaise stack ke upar plate ya ek kitaab aa jaaye, toh kitaab ke andar information hogi.
+[09:11] Speaker 1: Waise hi yahaan par hamaare function ki ek call aa jaayegi, jiske andar information hogi. Toh iske andar konse function ki information hogi?
+[09:16] Speaker 1: Iske andar hamare demo function ki information hogi. Ki jaise hi function call hua, toh hum yahan par aa gaye.
+[09:20] Speaker 1: Toh matlab hamari demo function ki call aa gayi. Ab demo function ke andar hum kya kar rahe hain?
+[09:24] Speaker 1: Demo function ke andar hum hello function ko call kar rahe hain. Toh jab tak demo function complete nahi hota, tab tak ye call yahin par rahegi.
+[09:29] Speaker 1: Aur demo function complete hone se pehle hum hello function ko call kar lenge. Jaise hi hello function ko call kiya aur yahan par aa gaye, vaise hi kya hua?
+[09:36] Speaker 1: Stack ke andar ek aur hamari book ya ek aur plate, ek aur level ke upar wali function call aa gayi, jiske andar hum hello function ki information store karenge. Ab hum hello function ke andar aa gaye.
+[09:44] Speaker 1: Ab hum yahan ke sare kaam complete kara lenge. Jaise hi hamara pura ka pura hello function complete ho jayega, iska pura execution complete ho jayega.
+[09:50] Speaker 1: Toh logically, hamare program ke run karne ke logic ke hisab se, hum vapas se apne demo function mein aa jayenge. Kahan par aayenge?
+[09:55] Speaker 1: Usi line par, jahan par hamara hello function call hua tha. Yaani demo ne hello ko call kiya, hum hello par gaye, hello ki function call add ho gayi stack ke andar.
+[10:03] Speaker 1: Phir hello jaise hi pura complete ho gaya, hum vapas se yahan par aa gaye. hello ki call toh ho chuki hai.
+[10:07] Speaker 1: Toh jaise hi hello ki call complete hui, phir hamare stack se ye hello bhi hat jayega. Uske baad, jaise hi demo ki call complete ho gayi aur hum vapas yahan par aa gaye, toh hamare stack se ye demo bhi hat jayega.
+[10:15] Speaker 1: Toh is tarike se, hamare javascript mein internally, matlab program jaise kaam karta hai, uske andar internally ek call stack hota hai, jo hume generally dikhai nahi deta. Har website ke paas apna call stack hota hai, jisme pura track kiya jata hai ki javascript ka abhi kaun sa function call chal raha hai.
+[10:28] Speaker 1: Toh ye stack kafi helpful hota hai ye recognize karne mein ki hamare program ke andar abhi kis tarike ka calling structure chal raha hai. Toh ek general concept hota hai call stack ka, jo hamare liye important hai jaanna as a programmer.
+[10:37] Speaker 1: Kyonki aage jakar hum kafi sare aise complex cheezon ke bare mein deal karenge, jahan par agar hume call stack ki knowledge hoti hai, toh vo bahut achhi cheez hai. Isliye basic idea ye hai ki call stack hota kya hai?
+[10:45] Speaker 1: Call stack basically ek data structure hai, jo track karta hai. Kya track karta hai?
+[10:48] Speaker 1: Ki kaun se function ki abhi call chal rahi hai. Abhi jo single sequence wise calls chal rahi hain, usme kaun sa function pehle call hua tha, kaun sa function baad mein call hua tha.
+[10:55] Speaker 1: jo function pehle call hota hai, wo to niche store hota hai. Jo baad me call hota hai, wo upar ki taraf store hota hai.
+[10:59] Speaker 1: And jis function ki call khatam ho gayi, phir wo stack se remove bhi hota rehta hai. Agar hum kisi naye function ko call lagayenge, to wo stack ke andar add bhi hoga.
+[11:04] Speaker 1: To ye basic general concept hai.
+[17:11] Speaker 1: Ye to hum dheere-dheere bol rahe the.
+[17:15] Speaker 1: Ye galat baat hai. Ye galat baat hai.
+[17:28] Speaker 2: Are, tum thoda bahut aage-piche bol doge, mai delete kar dunga. Thik hai, koi dikkat nahi hai, lekin kaam karo.
+[17:32] Speaker 1: Express EJS.
+[17:37] Speaker 1: Node JS. EJS.
+[17:42] Speaker 1: Backend 3. Node EJS.
+[17:46] Speaker 1: Hotel template.
+[17:51] Speaker 1: Ye to aata hai.
+[18:33] Speaker 1: Ye jo banaya, ye jo banaya, ye to baad me edit ho gaya hoga.
+[18:46] Speaker 1: Okay.
+[19:08] Speaker 1: Oh. EJS.
+[19:12] Speaker 1: Template.
+[19:19] Speaker 1:  term kaun sa tha, wo bhi sun liya na.
+[19:31] Speaker 1:  guys.
+[19:38] Speaker 2:  general funda.
+[20:39] Speaker 1:  theek hai.
+[20:56] Speaker 1:  ye dekho.
+[21:19] Speaker 1:  chalo, padhte hain guys.
+[22:42] Speaker 1:  achha. 
+[22:42] Speaker 1: theek hai, theek hai, koi baat nahi.
+[22:47] Speaker 2:  agar hum kisi naye function ko call lagayenge, to wo stack ke andar add bhi hoga. To ye basic general funda hota hai hamare call stack ka.
+[22:55] Speaker 2:  ab hum kya karne wale hain? Ek visualization karenge call stack ka, apne is code ke liye.
+[22:59] Speaker 2:  yaani humne ek code likha hai, jiske andar sabse pehle to ek function hai, one naam se. Ye function kya return karta hai?
+[23:03] Speaker 2:  one return karta hai. Uske baad hamara function hai, two naam se.
+[23:06] Speaker 2:  ye function kya return karta hai? Ye one plus one return karta hai.
+[23:09] Speaker 2:  yaani two ko return karta hai, par two ko directly return nahi karta. Pehle one ki call lagata hai, phir one ki call lagata hai.
+[23:14] Speaker 2:  phir ek function hai, three. Iske andar hamare paas ek variable hai, answer.
+[23:16] Speaker 2: answer ke andar hum do calls kar rahe hain. Pehle hum two ko call karenge, is wale function ko.
+[23:20] Speaker 2: Phir hum one ko call karenge, is wale function ko. Phir jo bhi answer aayega, use hum yahan par call karenge.
+[23:24] Speaker 2: To ye ho sakta hai, shuruwat mein as a beginner, humein thoda sa complex lage, but bahut hi aasaan structure hai. Ek baar, in fact, isko code ke andar hum likhkar bhi dekh sakte hain.
+[23:31] Speaker 2: Sabse pehle ek function bana lete hain, one. Is function ka kaam hoga to return the value.
+[23:35] Speaker 2: Uske baad hum ek function bana sakte hain, two. Is function ka kaam hoga return one plus one.
+[23:42] Speaker 2: And phir ek aur function hamare paas hoga, three. And is function ka kaam hoga return two plus one.
+[23:50] Speaker 2: Ya return ki jagah, ise hum ek variable ke andar store kara rahe hain, let answer is equal to. And phir hum us variable ko print karwa rahe hain, answer.
+[23:57] Speaker 2: Ab yahan par exactly hone kya wala hai? Sabse pehle to ek baar apna call stack visualize karke dekh lete hain ki yahan par hone kya wala hai.
+[24:02] Speaker 2: Ye yahan par hamara stack ho gaya. Is stack ke andar hum saari ki saari calls ko store karenge.
+[24:06] Speaker 2: Ab yahan par sabse pehle hum shuruwat karenge. Achha, waise sirf ye teen function likhe hue hain, to kuch bhi execute nahi hoga.
+[24:11] Speaker 2: Kuch nahi hone wala phir to. Hamein kya karna padega?
+[24:13] Speaker 2: Hamein is three wale function ko call lagani padegi. To three wale function ko call lagakar kya hoga?
+[24:17] Speaker 2: Jaise hi hum is function ko call lagayenge, waise hi kya hoga? Hum three wale function ke andar chale jayenge aur three ka ise stack frame kehte hain, waise generally programming ke andar.
+[24:47] Speaker 2: But hum ise function call keh lete hain. Samjhne mein thoda sa aasaan rahega.
+[24:50] Speaker 2: To ye three wali function call stack ke andar aa jayegi. Three wali function call ke andar hum ek variable banayenge, answer.
+[24:55] Speaker 2: ab shuruat me jo hamara answer variable hoga, kahan banega? ye isi call ke andar.
+[24:57] Speaker 2: yahi function call hai, jiske andar variables bhi hum track karte hain. isi call ke andar hamara ek answer banega.
+[25:02] Speaker 2: aur ye kaisa variable hoga? ye hamara local variable hoga.
+[25:03] Speaker 2: yaani function ka scope hai iska. kyunki function ke andar declare hua hai hamara answer variable.
+[25:07] Speaker 2: to ye three ke andar hi accessible hoga. shuruat me answer ki kya value hogi?
+[25:10] Speaker 2: shuruat me answer ki value hogi undefined. itna basic hum sabko, I hope, abhi tak pata hai.
+[25:15] Speaker 2: to answer variable ki shuruat me value hai undefined. ab iski hum value calculate karenge.
+[25:19] Speaker 2: sabse pehle value calculate karne ke liye two wale function ki call lenge. to two wale function ki call jaise hi aayegi, yahan par jaise hi two wale function ki call aayi, hum yahan par aa jayenge.
+[25:26] Speaker 2: to jaise hi kisi bhi function ki call aayi, wo function call hamare stack me bhi internally jakar store ho gayi. to yahan par hamare two wale function ki call aa gayi.
+[25:32] Speaker 2: ab hum aa gaye two wale function me. two wale function me jaise hi aaye, ab yahan par keh raha hai, return kar do koi value.
+[25:37] Speaker 2: kya value return karni hai? pehle to one ko call lagao.
+[25:39] Speaker 2: yaani ab yahan par sabse pehle kaun si call aayi? one ki call.
+[25:42] Speaker 2: in fact, in calls ko trace bhi kar lete hain. ye hamari three ki call gayi.
+[25:44] Speaker 2: yahan par first call. phir two ki call aayi, second call.
+[25:48] Speaker 2: phir yahan par is one ki call aa rahi hai, ab third call. jaise hi one ko call kiya jayega, hum is function ke andar aa jayenge.
+[25:52] Speaker 2: is function ke andar aa gaye. To hamara ek aur stack frame add ho gaya, hamari one wali call ke liye.
+[25:57] Speaker 2: Ab ye hamari one wali call hai. One wala function kya karega?
+[25:59] Speaker 2: Return kar dega one. To one return hokar kahan aa jayega?
+[26:02] Speaker 2: One return hokar yahan aa jayega. To jaise hi one ki value return hokar aayi, hamare pas one value yahan par aa gayi.
+[26:07] Speaker 2: Aur jaise hi is function ne return kar diya, matlab hamara one wala function khatam ho gaya. Ye call khatam ho gayi.
+[26:11] Speaker 2: Waise hi kya hoga? Stack se one remove ho jayega.
+[26:13] Speaker 2: Uske baad hum kya karenge? Iski value already aa chuki hai, which is one.
+[26:16] Speaker 2: Ab hum is one ke liye call lagayenge. Is one ke liye jaise hi call lagegi, yani hamari fourth call, usme hum kya karenge?
+[26:21] Speaker 2: Wapas se is one wale function me jayenge aur yahan se return kar denge one. Jaise hi one ko return kiya, waise hi yahan par ek aur stack frame ban jayega, jiska naam hoga one.
+[26:29] Speaker 2: Ye wala one kya karega? Dobara se one ko return karega, yani value number one ko.
+[26:32] Speaker 2: To value number one return hokar yahan par bhi aa jayegi, one. Aur jaise hi ye call khatam ho gayi, waise hi kya hoga?
+[26:37] Speaker 2: Yahan se bhi one hamara remove ho jayega. Ab hum kahan khade hain?
+[26:39] Speaker 2: Hum two wali call me khade hain. To two hi sabse upar hai hamare stack ke andar.
+[26:42] Speaker 2: Two wali call me kya return karna hai? Ye one wala value aa chuki hai.
+[26:45] Speaker 2: Ye one wali value aa chuki hai. To hum one aur one ko plus karenge.
+[26:47] Speaker 2: aur ye two wala function return kar dega value number two. To yahan par is two ke andar hum wapas aa jayenge.
+[26:52] Speaker 2: aur yahan par kya value return hokar aayi? Yahan par hamari value jo return hokar aayi, this is equal to value two.
+[26:58] Speaker 2: ab jaise hi two ki call khatam ho gayi, yahan se hum wapas aa gaye aur value hamare paas aa gayi. Waise hi hum kya karenge?
+[27:02] Speaker 2: two ko apne stack se hata denge. Ab hum iski second call par aa jate hain.
+[27:05] Speaker 2: ye call karega one ko. One kaun se number par call hogi?
+[27:08] Speaker 2: fourth number ke baad hamare paas fifth call aayegi is function ke liye, one. To one wali call jaise hi aayegi, hum is function ke andar chale jayenge.
+[27:14] Speaker 2: is function ke andar jayenge to stack ke andar yahan par hum aa jayenge one wali call ke liye. Ab one kya karega?
+[27:19] Speaker 2: return kar dega value one. To value one return hokar aa jayegi is function three ke paas.
+[27:22] Speaker 2: jaise hi is one se hum wapas return hokar aa gaye three wale function mein. Waise hi kya hoga?
+[27:26] Speaker 2: ye one yahan se hat jayega. Aur hamare paas ab dono values aa chuki hain.
+[27:29] Speaker 2: ek two aaya hai, ek one aaya hai. Dono ko hum add kar denge, three ban jayega.
+[27:31] Speaker 2: answer ke andar kya store ho jayega? Ab answer ki value undefined se hatkar ho jayegi, three ke equal.
+[27:35] Speaker 2: aur phir hum kya karenge? Answer ko karwa denge print.
+[27:38] Speaker 2: answer ko humne yahan par print karwa diya as three. Uske baad hamara three wala function pura complete ho gaya.
+[27:42] Speaker 2: phir hum wapas aa jayenge apni call par. Aur jaise hi three ki call khatam ho gayi, waise hi hamara ye jo function call tha, ye yahan se pura hat jayega.
+[27:48] Speaker 2: And iske local variables bhi yahan se poore hat jayenge. Isliye jab hum three function ki call ke baad answer ko access karenge, toh woh kabhi dikhega hi nahi Javascript ko.
+[27:55] Speaker 2: Kyon? Kyonki three wala yeh jo answer variable tha, yeh toh function call ke andar build hota hai.
+[27:59] Speaker 2: Isliye function scope alag hota hai variables ka. Global scope alag hota hai.
+[28:02] Speaker 2: Abhi tak jo hum scope ke concepts ki baat kar rahe the, woh hamein thoda sa yahan par dikhenge ki call stack ke andar yeh answer variable kyon nahi accessible ho pata function ke bahar. Isliye nahi accessible ho pata kyonki yeh jo variable let keyword se yahan par three wale function ke andar build hua hai.
+[28:14] Speaker 2: Yeh hamari function call ke andar tha. Aur jaise hi three wala function khatam ho gaya, waise hi woh call bhi khatam ho gayi.
+[28:18] Speaker 2: Isliye ab three ko access hi nahi kar pa raha Javascript. Isliye woh variable ab exist hi nahi karta Javascript ke liye.
+[28:22] Speaker 2: Toh is tarike se hum visualize karte hain ki kaise jab functions ek dusre ko call karte hain, toh hamare call stack ke andar kya-kya activities hoti hain. Aur jaise hi hum call stack ko samajh jayenge, waise hi hamein samajh mein aa jayega ki functions ka execution kis tarike se kaam karta hai Javascript ke andar.
+[28:34] Speaker 2: Toh ab hum kya kar sakte hain? Yeh jo code humne likha hai, ise hum karenge ek baar execute.
+[28:38] Speaker 2: And yahan par hum call karne wale hain apne three wale function ko. Three wale function ko jaise hi call karenge, hamare paas print hokar aayega three.
+[28:44] Speaker 2: Yeh kaise print hokar aaya? Internally bahut kam time mein saari ki saari calls execute ho gayi.
+[28:47] Speaker 2: Aur phir finally hamara answer jo hai, woh print ho gaya.
+[28:52] Speaker 2: Ab Javascript ka jo call stack hota hai, use hum chahein toh apne browser ke through bhi track kar sakte hain. Yaani with the help of break points.
+[28:59] Speaker 2: Break points hota hai basically ki hamare paas agar koi bada sa code hai aur use execute karte time hamein shak hota hai ki hum ek line ko dekhna chahte hain ki yeh line kaise execute hogi. Toh us line ke upar hum break points laga sakte hain.
+[29:08] Speaker 2: Break points ko generally hum debugging ke liye use karte hain. Yaani abhi debugging kya hote hain?
+[29:12] Speaker 2: Break points ke zyada detail kya hote hain? Unke hum itna zyada detail mein nahi jayenge.
+[29:15] Speaker 2: baad mein jaakar jab hum acche level ki programming kar chuke honge, back end vagera dekh chuke honge, toh vahan par hum break points ko thoda use karke dekhenge. debugging is basically jab hamare code mein problem aa jaati hai aur hame samajh nahi aata ki vo problem kyon aa rahi hai.
+[29:25] Speaker 2: toh vahan par code ki ek-ek line ko hum debug karke dekhte hain. debug karna yaani bug ko find out karna ki error exactly hai kya.
+[29:30] Speaker 2: ab us process ke baare mein abhi itna hum detail mein nahi jaenge. hum basically abhi samajhne ki koshish karenge ki kaise browser ke upar hum apne call stack ko dekh sakte hain.
+[29:37] Speaker 2: jaise hamara ye function tha, jisike liye humne apne pure call stack ko visualize kiya tha is code ke liye. ab hum kya karenge?
+[29:42] Speaker 2: yahan par jaakar hamara jo console window ke andar inspect karne ke baad console window ke right side mein hamare paas sources ka option hota hai. toh is sources ke option mein jaakar left mein hame kaafi saare options milenge.
+[29:50] Speaker 2: toh ye top ke andar jab hum jaenge aur apne files ke andar jab jaenge, toh hamari vahan par bhi app.js file hogi. kaun si app.js?
+[29:56] Speaker 2: yahi app.js jisake upar hum kaam kar rahe hain. hum is file par jaise hi click karenge, toh hame apna code dikhai dega.
+[30:00] Speaker 2: vo code jo humne actually app.js ke andar likha hai. ab hum is code ke upar break points add karne vaale hain.
+[30:06] Speaker 2: break points add karne ka matlab hai ki jab bhi ye program execute hoga, jab bhi ye code run karega. yahan par isko run karne ke liye hum three bhi likh lete hain.
+[30:12] Speaker 2: save and refresh. toh jab bhi ye code run karega, vaise hi us break point ke upar ruk jaana hai.
+[30:17] Speaker 2: toh hum kahan par rukenge? hum is three ki execution par hi ruk jaenge.
+[30:20] Speaker 2: ki jaise hi three ko call jaegi, uske baad hum ek-ek step, ek-ek step aage badhenge. toh break point add karne ke liye hum yahan par jis bhi line par hame break point add karna hai, us par hum click kar sakte hain.
+[30:27] Speaker 2: toh 14th line par, yaani jab ye function call ho raha hai, hum apne break point ko add karne vaale hain yahan par. toh humne break point add kar diya.
+[30:32] Speaker 2: kaise pata chalega break point add ho gaya? yahan par neeche ki taraf, jahan par bhi hamare break point ke options aa rahe hain, isko jab hum expand karenge, toh yahan par hame pata chalega ki app.js ke andar kahan par break point add hua hai.
+[30:43] Speaker 2: is line number 14 par, jahan par three likha hua hai. hum chahein toh multiple lines par bhi break point add kar sakte hain.
+[30:47] Speaker 2: To ye ek aur break point add ho gaya. Is line par bhi chahein toh break point add kar sakte hain.
+[30:50] Speaker 2: But abhi ke liye hum single line par break point add karne wale hain. Ek toh ho gaya break point ka option.
+[30:54] Speaker 2: Dusra hamare paas hota hai hamari call stack ka option yahan par. Call stack ka option yahan par hai, jiske andar humne jo bhi call stack actually bana ke dekha tha, woh hamein yahan par bhi dikhai deta hai.
+[31:02] Speaker 2: Ab yahan par dekhne ke liye humne apna break point add kar diya. Ab hum is page ko karne wale hain refresh.
+[31:06] Speaker 2: Jaise hi refresh kiya, is tarike se ek debugger hamare liye start ho gaya. Ab hum bahut zyada detail mein nahi jayenge cheezon ke.
+[31:11] Speaker 2: Hamara basic motive ye hai ki hamein apne call stack ko observe karna hai ki call stack ke andar kya chal raha hai. Toh ab is call stack ke andar abhi kya hai?
+[31:17] Speaker 2: Abhi anonymous hai. Matlab abhi isko hum assume kar sakte hain ki khali hai abhi call stack.
+[31:20] Speaker 2: Kuch nahi chal raha iske andar. Aur abhi hum line number 14 par hain, jo basically hamari first line hi hai ek tarike se execution ki.
+[31:25] Speaker 2: Ab hamein jana hai in options par. Inme jo-jo options hain, aap hover karenge toh hamein dikhai dene lag jayega kis-kis cheez ke option hain.
+[31:32] Speaker 2: Step over next function call. Ye hamara step into next function call hoga.
+[31:35] Speaker 2: Ye hamara step out of current function hoga. Hum is cheez ko baar-baar jo hai click karne wale hain.
+[31:39] Speaker 2: Step into next function call. Ab ise jaise hi hum first time click karenge, waise hi kya hua?
+[31:44] Speaker 2: Waise hi hum is wali call ke baad ab hamein dikh raha hai.
+[31:52] Speaker 2: Jahan par bhi green chal raha hai, hum wahan par aa chuke hain. Matlab three wale function ke andar hum aa chuke hain.
+[31:55] Speaker 2: Aur kahan par hain? Yahan par is line ke upar hain.
+[31:58] Speaker 2: jaise hi is line ke upar hum aaye, vaise hi kya hua? hamari ye call stack thi.
+[32:00] Speaker 2: pehle to sirf anonymous tha. ab hamare call stack ke andar three wala function bhi aa gaya.
+[32:04] Speaker 2: to basically pehle khali tha. ab ek level upar hamara three wala function add ho gaya.
+[32:08] Speaker 2: jaise humne visualize kiya tha. aur sath ke sath yahan right side mein scope mein hame apne variables bhi dikh rahe hain.
+[32:12] Speaker 2: yahan par ye hamara local variable hai. do tarike ke variables hote hain.
+[32:14] Speaker 2: global variables, jisme sirf abhi window variable hai aur koi variable hai nahi. aur local variables.
+[32:18] Speaker 2: kiske local? abhi jahan par hum hain.
+[32:20] Speaker 2: kahan par hum hain? hamare three wale function ke andar.
+[32:22] Speaker 2: to yahan par hamare paas ek local variable hai answer naam se, jiski value hai abhi undefined. ab hum kya karenge?
+[32:27] Speaker 2: dobara se ek aur step aage jayenge. to yahan par hum ek-ek step aage ja rahe hain.
+[32:30] Speaker 2: jaise hi ek aur step aage jayenge, vaise hi kya hua? is line se humne two ko call lagayi aur ab hum two wale function mein aa gaye.
+[32:34] Speaker 2: two wale function mein jaise hi aaye, two wala function call stack ke andar add ho gaya. ab two wale function mein kitne variables hain?
+[32:38] Speaker 2: ek bhi local variable nahi hai. sirf window variable hai aur koi variable nahi hai yahan par.
+[32:48] Speaker 2: kyunki kafi obvious cheez hai, kyunki humne two ke andar koi variables banaye hi nahi hain. ab hum kya karenge?
+[32:52] Speaker 2: two wala function sabse pehle one ko call lagayega. to ek step aage jaate hain.
+[32:55] Speaker 2: Ab kya hua? Call stack ke andar hamare three ke upar two tha.
+[32:58] Speaker 2: Two ke upar ab one aa gaya. One aa gaya toh hum one ke andar hain abhi.
+[33:00] Speaker 2: Aur ek aur step aage jayenge. Toh one kya karega?
+[33:03] Speaker 2: One yahan se return kar dega one ko. Toh ab yahan par return value kya dikha raha hai?
+[33:06] Speaker 2: One dikha raha hai. Ek aur step aage jayenge toh finally woh value jo one hai, woh yahan par return hokar aa chuki hai.
+[33:11] Speaker 2: Ab hamare second call ke sath hum aa gaye hain. Jaise hi one se hum wapas aaye, waise hi kya hua?
+[33:14] Speaker 2: One hamare call stack se bhi remove ho gaya. Uske baad ek aur step aage jayenge.
+[33:17] Speaker 2: Toh ye second call gai hai hamari one ko. Dobara se hum one ke andar aa gaye hain.
+[33:20] Speaker 2: Dobara se one kya karne ki koshish kar raha hai? One ko return karne ki koshish kar raha hai.
+[33:23] Speaker 2: Aur ye hamara one wala call sabse upar hai stack ke. Ab jaise hi ek aur step aage jayenge, one wala call stack se hat gaya.
+[33:28] Speaker 2: Hum wapas two ke andar aa gaye. Two ne is wale one se bhi one calculate kar liya.
+[33:31] Speaker 2: Is wale one se bhi one calculate kar liya. Toh exact value two ho gayi.
+[33:34] Speaker 2: Ek step aage jayenge toh ab hum wapas aa gaye three mein. Three mein answer ke andar already two ne two return kar diya hai.
+[33:39] Speaker 2: Ab hum jayenge one wali call par. Jaise hi ek step aage jayenge, three ke upar hamari one wali call aayi.
+[33:43] Speaker 2: Hum is one wali call mein aa gaye. Ek step aage gaye.
+[33:44] Speaker 2: usne return kar diya one ko. Ek step aage aa gaye.
+[33:47] Speaker 2: wapas aa gaye hum answer ke andar. Answer mein two wali call bhi complete ho chuki thi.
+[33:50] Speaker 2: one wali call bhi complete ho chuki thi. Abhi stack ke andar sirf three hai.
+[33:52] Speaker 2: to 2 + 1 hamare paas three aa gayi answer ki value. Aur abhi answer ki kya value hai?
+[33:56] Speaker 2: abhi answer ki value hai three. Aur abhi console ke andar kya hai?
+[33:58] Speaker 2: abhi console ke andar kuch nahi hai. Kyunki abhi print wali statement execute nahi hui.
+[34:01] Speaker 2: hum is line par hain, par ye abhi execute nahi hui. Green wali line.
+[34:03] Speaker 2: ab jaise hi ek step aage hum jayenge, yaani jaise hi is option ko click karenge, waise hi execute ho jayegi. Jaise hi ise click kiya, waise hi kya hua?
+[34:09] Speaker 2: console.log wali line execute ho gayi aur hamare console ke andar three hamare paas yahan par print hokar aa gaya. Ab jaise hi three print hokar aa gaya, ek step aur aage jayenge to ab hum wapas aa gaye aur ab call stack hamara dobara se khali ho gaya.
+[34:19] Speaker 2: to is tarike se ek aur step aage jayenge to program pura khatam ho jayega. Ye hamara code pura khatam ho chuka hai.
+[34:24] Speaker 2: pura ye jo break point tha, ise ab chahein to hum hata sakte hain. To is bar hum refresh karenge to ab hamare liye kuch nahi hoga.
+[34:28] Speaker 2: normally hamara code print hokar aa gaya. To is tarike se debugging kaam karti hai.
+[34:32] Speaker 2: ye humne kya kiya? Humne sources ke andar jakar app.js ke andar jakar apne break points wale feature ko use kiya.
+[34:36] Speaker 2: and humne ye bhi verify kar liya ki jis stack ko humne abhi visualize karke dekha tha apne function calls ke liye, wo stack actually javascript ke andar browser ke andar dikhta hai humein. To is tarike se kisi bhi complex programs ke liye hum uski call stacks ko visualize kar sakte hain.
+[34:48] Speaker 2: par ye itna zyada frequently hum generally nahi karte. Jab bhi kahin par hum phans jaate hain, kisi code mein problem aa jati hai ya kuch kafi complex hamare paas aa jata hai jo samajh nahi aa raha kaun sa function kise call kar raha hai.
+[34:55] Speaker 2: generally tab hum apne call stack ko use karenge. But ye ek kaafi important knowledge hai for a programmer to know ki jab bhi functions call kiye jaate hain toh call stack exactly hota kya hai.
+[37:11] Speaker 2: O bhai sahab, o bhai sahab, maare kyu? Maare kyu?
+[37:16] Speaker 2: Aap maare kaise? Aapko galat baat hai.
+[37:26] Speaker 2: Aur Whisper kya haalchaal?
+[37:33] Speaker 2: Bechara thak jaata hai. Aap usko itna use karte hain.
+[37:36] Speaker 2: Aadhe ghante se chal raha hai woh.
+[37:43] Speaker 2: Bechara dobaara dekhna padega.
+
+
+
+
+
+
+
+# Understanding JavaScript Asynchronous Callbacks
+
+## Summary
+### Flow Summary
+JavaScript is single-threaded, but the browser handles waiting (setTimeout), enabling asynchronous behavior; deeply nested callbacks cause "callback hell", which promises and async/await are meant to solve.
+
+### Single-threaded JavaScript
+- JavaScript executes one thing at a time on a single thread; demo printed a, b, then a + b line by line.
+- Waiting in sequence for slow operations (API responses, database writes) would freeze the website, so JS needs ways to handle this.
+- Callbacks are functions passed as arguments to other functions, used to run work after an API call or database operation completes.
+
+### How setTimeout Works
+- With setTimeout(callback, 2000) followed by console.log("hello"), hello prints first; JS does not wait for the timer.
+- The browser, written in multi-threaded languages like C++, does the waiting, not JavaScript.
+- When the delay ends, the browser pushes the callback onto the JS call stack, and JS executes it.
+- Two timeouts at 2 seconds seem simultaneous but run one after another within milliseconds.
+
+### Synchronous vs Asynchronous
+- Synchronous code runs line after line in order; setTimeout, setInterval and callbacks make execution asynchronous.
+- This chapter covers JavaScript's asynchronous nature and the problems it creates.
+
+### Callback Hell Demo
+- Demo changed an h1 color red, orange, green with separate setTimeouts at 1000, 2000, 3000 ms, requiring manual delay calculation.
+- Refactored into changeColor(color, delay, nextColorChange), where each change triggers the next via a callback.
+- Dependency matters: like sequential database inserts, a later step should not run if the earlier one failed.
+- Nesting callbacks (red, orange, green, yellow, blue) works but is hard to read; this nesting is called callback hell.
+- Such code appears in production with API calls and database operations, so learners should understand it, not fear it.
+
+### What Comes Next
+- Promises and async/await keywords will be covered as ways to avoid callback hell.
+- Viewers are advised to pause 5 to 20 minutes to understand the nested callback code before continuing.
+
+## Transcript
+[00:13] Speaker 2: t karne wale hain javascript ke single-threaded nature ke baare mein. Generally programming language ko hum do categories ke andar daal sakte hain: ek hoti hain hamari single-threaded languages, aur ek hoti hain hamari multi-threaded languages. Ab yahan par javascript ek single-threaded language hai.
+[00:25] Speaker 2:  Isko kehne ka matlab hai ki javascript ke andar agar koi code likha hua hai, toh ek time par code ki ek cheez hi execute ho payegi. Jaise for example, hum apne app.js ke andar ek variable define karte hain, let a = 25.
+[00:35] Speaker 2:  And phir hum is variable ko print karwate hain, is tareeqe se. Uske baad hum ek aur variable define karte hain, 10.
+[00:40] Speaker 2:  And phir hum b ko print karwate hain, kuch is tareeqe se. And uske baad hum dono variables ka sum print karwate hain, a + b.
+[00:47] Speaker 2:  Isko kar lete hain save. And yahan pe run.
+[00:49] Speaker 2:  Toh kya hua? console dot log kar lete hain yahan par.
+[00:53] Speaker 2:  This is also dot log. Save.
+[00:55] Speaker 2:  Refresh. Toh yahan par kya hua?
+[00:56] Speaker 2:  sabse pehle hamare JavaScript ne a wali line ko execute kiya. Uske baad second wali line ko execute karke hamare a ko print karwa diya yahan par.
+[01:03] Speaker 2:  Phir is line ko execute kiya. Phir b wali line ko execute karke b ko print karwa diya.
+[01:07] Speaker 2:  And phir a + b ko execute karke a + b ko print karwa diya. Yaani javascript mein directly hum ek time par bahut saare kaam nahi kar sakte.
+[01:12] Speaker 2:  Ek time par js ek hi kaam karti hai, aur yahi matlab hota hai single-threaded hone ka. Yaani ek hi dhaaga hai, and usi ke upar saara ka saara execution chal raha hai.
+[01:19] Speaker 2:  Lekin kayi baar jab hum programming karte hain, jab hum websites ko build karte hain, toh bahut saare aise kaam hote hain jo lagataar sequence ke andar nahi ho sakte. Jaise for example, hamare paas koi api hai.
+[01:28] Speaker 2: API ka kaam kya hota hai? API ko waise hum baad mein detail padhenge, par API ka general kaam hota hai ki wo request leti hai aur kuch data send karti hai.
+[01:34] Speaker 2: Yaani API ko hum kuch request bhejte hain, aur us hisaab se wo hume kuch response bhejti hai. Response mein kuch data bhi ho sakta hai, ya ye bhi ho sakta hai ki maine aapki request ko reject kar diya.
+[01:41] Speaker 2: Ab lets suppose ye hamara JavaScript ka code hai. Ab JavaScript ka code API ko request bhejta hai ki use kuch data chahiye.
+[01:47] Speaker 2: Aur wapas mein API use kuch response bhejti hai. Ab ho sakta hai ye API jahan par hosted ho, wahan par server down ho, ya internet connection thoda sa weak ho, ya connection ban hi na paaye.
+[01:54] Speaker 2: Kuch bhi ho sakta hai. Ya API galat data bhej de, ya data bhejne mein bahut sara time laga de.
+[01:59] Speaker 2: To is tarike se JavaScript mein jo line of code likhi hogi, is API ke sath interact karke isse data mangne ke liye, ho sakta hai us data ko aane mein kaafi time lag jaye. To kya wahan par JavaScript ko ek jagah pura time wait karna chahiye ki kab data aayega, kab data aayega, kab data aayega, aur hum aage ke sare kaam karenge.
+[02:12] Speaker 2: Ya phir ek aur example lete hain ki ye hamara JavaScript ka code hai, aur humne user se kuch-kuch information li hai ek form ke through. Aur ab hum us information ko apne database ke andar store karana chahte hain.
+[02:21] Speaker 2: Database ke andar hum sari ki sari information store karate hain. Ab JavaScript chahta hai ki usne jo data liya hai, wo database ke andar store karaye, aur database use bata de ki ya to data store ho chuka hai, ya phir koi error aa gaya.
+[02:29] Speaker 2: To jab hamare paas bahut sara data hota hai database ke andar store karane ke liye, to us case mein database bhi apna khud ka time leta hai us data ko database ke andar add karne ke liye. To us case mein bhi kya JavaScript ko wait karna chahiye ki jab tak data add nahi hota, jab tak data add nahi hota, tab tak aage ka kuch bhi kaam nahi hoga.
+[02:42] Speaker 2: Agar is tarike se JavaScript wait karne lag gayi, to jaise hi hum Facebook ke upar account banayenge, ya jaise hi hum kahin bhi jakar kuch bhi information add karenge, kuch bhi button ko click karenge, to phir us time par JavaScript ruk hi jayega, aur website ke baaki ke features kaam hi nahi karenge. Isliye hamare paas JS ke andar is single-threaded nature ke sath deal karne ke liye kuch-kuch cheezein aati hain, aur unmein ek cheez hoti hai hamari callbacks.
+[03:01] Speaker 2: Callbacks hume kaise help karte hain yahan par? Callbacks humne padha hua hai kya hote hain?
+[03:04] Speaker 2: Callbacks hamare aise functions hote hain jo dusre functions mein as arguments jaate hain. To callback kaise help kar payenge?
+[03:18] Speaker 2: Callback aise help kar payenge ki agar hume, lets suppose, is API ke completion par kuch kaam karwana hai, ya is database ke andar data add hone ke completion mein kuch kaam karwana hai, to us kaam ko hum as callback pass kar sakte hain apne database operation, ya phir apne API wale function call wale function ko. To basically agar hume aise kaam karane hote hain jo iske execution pe complete ho, ya iske execution pe complete ho, to us case mein hum callbacks use kar sakte hain.
+[03:40] Speaker 2: Ya abhi tak humne setTimeout jaise functions padhe hain. To setTimeout bhi hamare kaafi kaam aata hai.
+[03:45] Speaker 2: SetTimeout se hum kya kar sakte hain? SetTimeout se hum ek aisa piece of code bana sakte hain jo apne aap execute hota rahega kuch set of time baad.
+[03:52] Speaker 2: jaise for example, humne yahan par ye code likha hai. Yahan par humne set timeout function ko call kiya hai.
+[03:56] Speaker 2: Uske andar humne ek callback pass kiya hai. Callback ke andar hum print karwa rahe hain apna college.
+[03:59] Speaker 2: And kitne second baad? 2 second baad.
+[04:01] Speaker 2: And uske baad humne yahan pe console dot log statement li hai hello ki. Ab ek baar is code ko thoda sa execute kar ke dekhte hain.
+[04:06] Speaker 2: Ise kar dete hain comment out. Yahan par apna ek set timeout bana lete hain.
+[04:10] Speaker 2: Iske andar ek callback pass karenge. Yahan par print kara lenge console dot log apna college.
+[04:20] Speaker 2: And time hum pass kar denge 2 seconds. And uske baad print karwa lenge console dot log hello.
+[04:30] Speaker 2: Save and refresh. Ab hame already pata hai ki set timeout hamara kaam kaise karta hai.
+[04:34] Speaker 2: Set timeout mein hamare paas ek timer chalne lagta hai jo exactly 2 second baad jaakar execute hoga. And 2 second jaise hi ho jayenge, hamare callback ke andar jo jo operations likhe honge, ye saare ke saare execute ho jayenge.
+[04:43] Speaker 2: Par hamara javascript ka code set timeout ke complete hone ke liye wait nahi karta. Woh 2 second yahan par wait nahi karega.
+[04:48] Speaker 2: Woh kya karega? Aage ki jitni bhi line hain, unko jaakar execute kara dega.
+[04:51] Speaker 2: To jaise hi hum refresh karte hain, waise hi hamare paas hello to already print hokar aa gaya. Aur 2 second baad hamara set timeout kaam kar gaya.
+[04:56] Speaker 2: Ab yahan par as a beginner hamare dimaag mein ye sawaal aana chahiye ki agar javascript single-threaded hai, yaani javascript mein agar ek time par ek hi kaam ho sakta hai, toh javascript ne ye wait karne ka kaam kaise kiya? Ab wait karna bhi kisi bhi programming language ke liye apne aap mein ek kaam hota hai.
+[05:10] Speaker 2: Toh agar javascript ek time par ek hi kaam kar sakti hai, toh javascript is line ko print karwa rahi hai, ya neeche agar bahut saari lines hain toh unko print karwa rahi hai. Ya phir ek aur example dikhate hain ki ek ye set timeout hai, and iske alawa ek aur set timeout hai jo dono 2 second par execute hote hain.
+[05:23] Speaker 2: Aur yahan par hum likh dete hain hello world. Save.
+[05:26] Speaker 2: refresh. Ab hello print ho gaya.
+[05:28] Speaker 2: And do kaam ek saath ho gaye. Yaani jaise hi 2 second complete hue, ye dono kaam ek saath ho gaye.
+[05:31] Speaker 2: To javascript set timeout se do kaam ek saath kaise karva pa rahi hai? Agar vo single-threaded hai to.
+[05:36] Speaker 2: Iska reason ye hai ki yahan par ye jo set timeout vala kaam hai, ye jo waiting ka kaam hai, ye javascript nahi karvati. Ye hamara browser karvata hai.
+[05:43] Speaker 2: Javascript ka to apna nature hai ki vo single-threaded hai. Lekin browser ka vaisa nature nahi hai.
+[05:47] Speaker 2: Browsers generally C++ ke andar likhe jaate hain. To hamari jo C++ language hai, ya hamari jo java language hai, ye languages capable hoti hain multi-threading karne ke.
+[05:54] Speaker 2: Yaani ye languages capable hoti hain multiple kaam ek saath karne ke. To isliye browser kya karta hai?
+[05:58] Speaker 2: Browser set timeout ko execute karane ka kaam karta hai. Yaani jitna bhi hum delay yahan par mention karenge, utne time tak hamara browser is set timeout ko store karke rakhega.
+[06:06] Speaker 2: Uske baad jaise hi utna time ho gaya aur set timeout ko execute karane ka kaam aa gaya, to browser jaakar hamare set time timeout function ko call stack ke andar add kar dega.
+[10:23] Speaker 2: Isko thoda sa samajhte hain. Yahan par hamara javascript ka code hai.
+[10:26] Speaker 2: Ye humne javascript ka code likha. Isme humne set timeout likha.
+[10:29] Speaker 2: Uske saath-saath hamare paas ek aur entity hai, hamara browser. Javascript ka code javascript ne likha hua hai.
+[10:35] Speaker 2: Browser ka code hum assume kar lete hain ki chrome C++ mein likha hua hai. To set timeout vali line jaise hi aayegi, to kya karega?
+[10:41] Speaker 2: Set timeout to browser ke paas chala jaayega. Aur browser jitna bhi delay humne diya hoga, 1 second ka, 2 second ka, 10 second ka, 50 second ka, utne delay tak browser apne set timeout ko sambhal kar rakhega.
+[10:49] Speaker 2: Uske liye wait karega. Aur javascript kya karega?
+[10:51] Speaker 2: apna normal code execute karta rahega. Wo ignore karega ki uske paas koi set timeout tha bhi kya.
+[10:55] Speaker 2: ab jaise hi delay complete ho gaya, jaise hi delay complete ho gaya, ye hamara call stack hai. To browser kya karega?
+[10:59] Speaker 2: call stack ke andar laakar apne set timeout ko store kar dega top par. Aur jaise hi javascript ko pata chalega, accha mere call stack ke andar ye function hai, to fir wo jaakar use execute kar dega.
+[11:08] Speaker 2: javascript exactly wait karne ka kaam nahi kar sakti. Wait karne ka kaam hamara browser karta hai.
+[11:12] Speaker 2: kyunki wo wait bhi kar sakta hai, wo doosri cheezein bhi kar sakta hai. Par javascript ek time pe sirf wait hi kar sakta hai, ya fir doosre kaam kar sakta hai.
+[11:17] Speaker 2: to wo wait wali responsibility leta hi nahi. Use browser ko de deta hai.
+[11:19] Speaker 2: aur fir browser uske liye kaam karta hai. Fir browser jaise hi set timeout ki baari aati hai, laakar javascript ko keh deta hai, ab to ise execute kara do.
+[11:25] Speaker 2: aur javascript jaakar fir use execute kara deta hai. To is tarike se hamare set timeout ya hamare callbacks jaisi cheezein kaam karti hain.
+[11:30] Speaker 2: to isliye hume kabhi bhi confuse nahi hona ki javascript agar single-threaded hai, to uske andar is tarike se aage-peeche kaam kaise ho pa rahe hain. Ya agar bahut saare set timeouts hain, toh saare ek saath kaise execute ho pa rahe hain.
+[11:39] Speaker 2: actually ye jo set timeouts hain, ye ek saath execute nahi ho rahe. Jaise hi 2 second complete ho jayenge, internally browser kya karega?
+[11:44] Speaker 2: pehle is function ko apne call stack ke andar add kar dega. Javascript ke call stack ke andar.
+[11:48] Speaker 2: fir is function ko JS ek saath execute nahi ho rahi.
+[11:59] Speaker 2: jaise hi 2 second complete ho jayenge, internally browser kya karega? Pehle is function ko apne call stack ke andar add kar dega.
+[12:04] Speaker 2: javascript ke call stack ke andar. Fir is function ko JS ke call stack ke andar add kar dega.
+[12:07] Speaker 2: ab jaise hi 2 second complete ho jayenge, browser kya?
+[13:40] Speaker 2: kya karega? Pehle ek function ko javascript ke call stack ke andar add karega.
+[13:44] Speaker 2: Javascript immediately use execute kar dega. Phir dusre function ko add karega.
+[13:46] Speaker 2: Phir javascript use immediately execute kar dega. To ye kaam jo hai, bahut hi milliseconds ke andar hota hai.
+[13:51] Speaker 2: Isiliye humein kabhi pata nahi chalta ki ye dono kaam ek sath hue ya nahi hue.
+[14:01] Speaker 2: Actually javascript ne dono functions ko bilkul exact same time pe execute nahi karaya. Pehle ek function ko execute karaya, phir dusre function ko execute karaya.
+[14:07] Speaker 2: Kyunki javascript ek time par ek hi kaam kar sakta hai. Ab ye jo nature hota hai cheezon ka, ek to hai ki hum pehle ek line execute karayein, phir hum second line execute karayein, phir third line, phir fourth line, phir fifth line.
+[14:16] Speaker 2: Is tarike se jo hum code karte hain, use hum kehte hain synchronous code. Ya use hum synchronous nature kehte hain.
+[14:22] Speaker 2: Synchronous yaani ek sath sari ki sari cheezein sync mein chal rahi hain.
+[14:56] Speaker 2: Harsh, main chalaunga.
+[16:00] Speaker 2: Ek ke baad ek ke baad ek ke baad lagatar chal rahi hain. Par jab hum set timeout jaisi ya callbacks jaisi set interval jaisi cheezein use karte hain, to wahan par hum javascript ke nature ko asynchronous bana rahe hote hain.
+[16:09] Speaker 2: Asynchronous matlab zaroori nahi hai sari cheezein lagatar hon. Ho sakta hai beech mein kuch aur extra cheez ho jaye, ya jo cheez humne pehle karne ki koshish ki thi set timeout se, uska jab delay complete hoga tab jaakar wo ho jaye.
+[16:18] Speaker 2: To jab bahut sari cheezein asynchronous hoti hain, to usi ko hum asynchronous programming ya javascript ka asynchronous nature kehte hain. To is chapter ke andar basically hum wahi padh rahe hain.
+[16:26] Speaker 2: Kya padh rahe hain hum? Hum javascript ke asynchronous nature ke bare mein padh rahe hain.
+[16:30] Speaker 2: Even though javascript ek single-threaded language hai, lekin wo asynchronously act karti hai. To isiliye hamare paas kai baar kuch-kuch problems aati hain.
+[16:36] Speaker 2: Unko solve karne ke liye javascript mein kafi sare concepts hote hain. Aur unhi concepts ke bare mein aur unhi problems ke bare mein hum is chapter ke andar baat karne wale hain.
+[16:45] Speaker 2: ab javascript ke asynchronous nature ki vajah se sabse pehli problem jo hamare paas aati hai, ye hoti hai callback hell ki. Is problem ko bahut aaram se, bahut dheere-dheere samjhenge.
+[16:53] Speaker 2: hum kya karenge? Apna ek app.js khali kar lete hain.
+[16:55] Speaker 2: aur index.html ke andar ek H1 heading banate hain, jis pe hum likh lete hain apna college safe refresh. Ab thoda sa is page pe hum kar lete hain zoom in.
+[17:04] Speaker 2: ab hum kya karenge? app.js ke andar code likhenge is heading ka color change karne ke liye.
+[17:09] Speaker 2: lets suppose, sabse pehle toh apne H1 ko access kar lete hain. Document dot query selector hamara H1.
+[17:15] Speaker 2: and hume H1 ka color change karna hai to red. Toh hum simply likh sakte hain h1.style.color = red.
+[17:21] Speaker 2: isko kar liya save and refresh. Toh hamara color red ho gaya.
+[17:24] Speaker 2: ab hum chahte hain ki abhi toh color red ho gaya. Par hume immediately color red nahi karna.
+[17:27] Speaker 2: hume 1 second ke baad color ko change karna hai. Toh uske liye hum ek setTimeout function likh sakte hain.
+[17:32] Speaker 2: hum likh denge setTimeout. Usme ek hum callback pass kar denge ki jaise hi 1 second complete ho jaye, hamare H1 ka color change kar do to red.
+[17:39] Speaker 2: and delay de denge yahan par 1 second ka. Save and refresh.
+[17:43] Speaker 2: toh ab jaise hi 1 second complete hoga, hamara color change ho gaya to red. Ab hum chahte hain ki yahan par toh 1 second baad color red change ho gaya.
+[17:48] Speaker 2: par 1 second aur baad, yaani jab 2 second ho jayenge, tab hamara color kuch aur ho jaye. Yaani orange ho jaye.
+[17:53] Speaker 2: toh is tarike se ek aur hum setTimeout bana sakte hain. Yahan par hum likh sakte hain color orange.
+[17:58] Speaker 2: and 2000 ka delay save refresh. Toh 1 second hua toh color red.
+[18:01] Speaker 2: 2 second hue toh color orange. Ab is tarike se lets suppose hame 3 baar color change karna hai.
+[18:05] Speaker 2: Toh ek aur delay hum daal sakte hain 3 seconds baad ke liye. And is baar hum color ko change karna chahte hain to green.
+[18:10] Speaker 2: Save refresh. Toh pehle red ho gaya, phir orange ho gaya, phir hamare paas green ho gaya.
+[18:14] Speaker 2: Ab ye teen colors hamare ek-ek second ke delay baad aa rahe hain. But lets suppose aise hamare paas bahut saare kaam hain.
+[18:19] Speaker 2: Toh kya hum har kaam ke liye calculate karenge ki itna delay ho jaaye, itna delay ho jaaye, itna delay ho jaaye? Basically hum chahte hain ki 1 second baad hame pata hai red ho jaana chahiye.
+[18:26] Speaker 2: Par jab bhi red ho, uske 1 second baad hamesha orange ho jaana chahiye. Jab bhi orange ho, uske 1 second baad hamesha green ho jaana chahiye.
+[18:32] Speaker 2: Toh is cheez ko hum aur better tarike se kaise implement kar sakte hain? Basically color change karne ke liye hum ek function bana sakte hain.
+[18:37] Speaker 2: Kyonki baar-baar yahan par kya ho raha hai? Baar-baar yahan par ek callback hai, ek function hai, jiske andar color hi toh change ho raha hai.
+[18:41] Speaker 2: Toh hum kya karenge? Yahan ek function bana lenge.
+[18:43] Speaker 2: Function change color. Change color ke andar hum ek color input le sakte hain.
+[18:48] Speaker 2: Aur h1.style.color ko hum set kar sakte hain to this value. Isko kar lete hain.
+[18:56] Speaker 2: Toh yahan par basically humein apna change color pass karna hai as a callback. Toh yahan hum apna change color pass kar denge with the color red.
+[19:02] Speaker 2: And usi tarike se yahan bhi hum apna color pass kar denge orange. And yahan par bhi hum apna color pass kar denge green.
+[19:10] Speaker 2: Save refresh. Ab ye jo function hai, ye asynchronously kaam nahi karega.
+[19:14] Speaker 2: Yaani ye kya karega? Ye toh ek time par execute hi ho sakta hai apne is argument ke saath.
+[19:18] Speaker 2: to hum kya karenge? Is color ko immediately change karane ki bajay, hum is function ke andar hi set time out ko add kar denge.
+[19:23] Speaker 2: to yahan par add kar denge hum apna set time out. Aur set time out ke andar hamara callback aa jaega.
+[19:28] Speaker 2: aur is callback ke andar hum kya karenge? Apne color time out.
+[19:33] Speaker 2: and yahan par bhi hum apna color pass kar denge green. Save refresh.
+[19:38] Speaker 2: ab ye jo function hai, ye asynchronously kaam nahi karega. Yani ye kya karega?
+[19:41] Speaker 2: ye to ek time par execute hi ho sakta hai apne is argument ke sath. To hum kya karenge?
+[19:44] Speaker 2: is color ko immediately change karane ki bajay, hum is function ke andar hi set time out ko add kar denge. To yahan par add kar denge hum apna set time out.
+[19:51] Speaker 2: aur set time out ke andar hamara callback aa jaega. Aur is callback ke andar hum kya karenge?
+[19:56] Speaker 2: apne color ko change karaenge. Aur sath ke sath ek delay de denge ki kitne time baad hamara ye color change hona chahie.
+[20:01] Speaker 2: to us delay ke liye bhi ek hum parameter likh lete hain. To basically change color hamara ek aisa function hai jo do arguments leta hai.
+[20:06] Speaker 2: ek hai hamara color, dusra hai hamara delay. Aur phir set time out laga deta hai ki mujhe apne H1 heading ka color change karna hai.
+[20:11] Speaker 2: kitne delay baad vo user ne already bataya hai. To in lines ko hum dobara ek better tarike se likh sakte hain ki sabse pehle to humne change color ko call kar diya.
+[20:18] Speaker 2: jisme hum red color kara sakte hain. 1 second baad ab dobara se yahan par aa jaega orange aur yahan par aa jaega green.
+[20:27] Speaker 2: ab hum chahte hain pehle red color change ho jaye. Phir 1 second baad.
+[20:29] Speaker 2: uske baad uske 1 second baad orange color ho jaye. Uske 1 second baad green color ho jaye.
+[20:33] Speaker 2: par uske liye hume ye laine agar hum likhenge toh hume already pata hai kya hoga. Red immediately hoga 1 second baad.
+[20:38] Speaker 2: Orange bhi immediately hoga 1 second baad. Green bhi immediately hoga 1 second baad.
+[20:41] Speaker 2: teeno color change ek saath honge. Aur kyunki green wala color change last mein hua hai.
+[20:44] Speaker 2: toh ab hum refresh karenge toh hume 1 second baad green hi dikhega. Red aur orange kabhi hume dikhenge hi nahi.
+[20:48] Speaker 2: isiliye yahan par hume 2 second karne ki zarurat hai. Yahan par hume 3 second karne ki zarurat hai.
+[20:52] Speaker 2: toh ab yahan par 1 second ka wait karenge. Pehle red hoga, phir orange hoga, phir hamare paas green hoga.
+[20:56] Speaker 2: par ye ek accha tarika nahi hai cheezon ko karne ka. Kyunki hum chahte hain pehli hamari cheez complete ho, tabhi hamari second cheez ho.
+[21:01] Speaker 2: aur second cheez complete ho, tabhi hamari third cheez ho. Kyunki ye bhi toh ho sakta hai ki color change karne mein kuch error aa jaye.
+[21:06] Speaker 2: matlab color change karna kisi cheez ka bahut basic operation hota hai JS ke andar. Ho sakta hai hum koi bahut hi complex operation kar rahe hon.
+[21:11] Speaker 2: jaise database ke andar hum yahan pehla data add kara rahe hain. Phir hum yahan doosra data add kara rahe hain.
+[21:15] Speaker 2: phir hum yahan teesra data add kara rahe hain 1 second baad. Agar pehla data hi add nahi hua toh hume nahi karana doosra data.
+[21:19] Speaker 2: hume nahi karana teesra data. Toh isiliye first cheez hoti hai, second cheez hoti hai.
+[21:22] Speaker 2: usi ke upar kayi baar third cheez bhi dependent hoti hai. Jaise yahan par color change ek doosre ke upar dependent hai.
+[21:26] Speaker 2: toh isiliye wo dependency dikhane ke liye hum callbacks ka use karenge. Toh yahan par hum ek callback daal sakte hain.
+[21:32] Speaker 2: jisko hum naam de denge next color. Next color kya hai?
+[21:36] Speaker 2: Next ya ise next color change keh lete hain. Next color change actually ek function hai.
+[21:41] Speaker 2: Ab jaise hi hamara first color change ho jayega yahan par. Uske baad hum kya karenge?
+[21:44] Speaker 2: Next color.
+[28:34] Speaker 2: Babu, let that.
+[45:51] Speaker 2: Style dot color ko hum set kar sakte hain to this value. Isko kar lete hain.
+[45:54] Speaker 2: To yahan par basically hame apna change color pass karna hai as a call back. To yahan hum apna change color pass kar denge with the color red.
+[46:01] Speaker 2: And usi tareeqe se yahan bhi hum apna color pass kar denge orange. And yahan par bhi hum apna color pass kar denge green.
+[46:09] Speaker 2: Save, refresh. Ab ye jo function hai, ye asynchronously kaam nahi karega.
+[46:13] Speaker 2: Yaani ye kya karega? Ye to ek time par execute hi ho sakta hai apne is argument ke sath.
+[46:16] Speaker 2: To hum kya karenge? Is color ko immediately change karane ki bajay, hum is function ke andar hi setTimeout ko add kar denge.
+[46:21] Speaker 2: To yahan par add kar denge hum apna setTimeout. Aur setTimeout ke andar hamara call back aa jayega.
+[46:27] Speaker 2: Aur is call back ke andar hum kya karenge? Apne color ko change karayenge aur sath ke sath ek delay de denge ki kitne time baad hamara ye color change hona chahiye.
+[46:34] Speaker 2: To us delay ke liye bhi ek hum parameter likh lete hain. To basically change color hamara ek aisa function hai jo do arguments leta hai.
+[46:39] Speaker 2: Ek hai hamara color, dusra hai hamara delay. Aur phir setTimeout laga deta hai ki mujhe apne H1 heading ka color change karna hai.
+[46:44] Speaker 2: Kitne delay baad wo user ne already bataya hai. To in lines ko hum dobara ek better tareeqe se likh sakte hain ki sabse pehle to humne change color ko call kar diya jisme hum red color kara sakte hain.
+[46:54] Speaker 2: ek second baad ab dobaara se yahaan par aa jaayega orange aur yahaan par aa jaayega green. Ab hum chahte hain pehle red color change ho jaaye phir ek second baad.
+[47:02] Speaker 2: Uske baad uske ek second baad orange color ho jaaye. Uske ek second baad green color ho jaaye.
+[47:06] Speaker 2: Par uske liye humein ye laanen agar hum likhenge toh humein already pata hai kya hoga. Red immediately hoga ek second baad.
+[47:11] Speaker 2: Orange bhi immediately hoga ek second baad. Green bhi imperfectly hoga ek second baad.
+[47:13] Speaker 2: Teeno color change ek saath honge aur kyunki green wala color change last mein hua hai. Toh ab hum refresh karenge toh humein ek second baad green hi dikhega.
+[47:19] Speaker 2: Red aur orange kabhi humein dikhenge hi nahi. Isiliye yahaan par humein do second karne ki zaroorat hai.
+[47:23] Speaker 2: Yahaan par humein teen second karne ki zaroorat hai. Toh ab yahaan par ek second ka wait karenge.
+[47:26] Speaker 2: Pehle red hoga phir orange hoga phir hamare paas green hoga. Par ye ek accha tareeka nahi hai cheezon ko karne ka kyunki hum chahte hain pehli hamari cheez complete ho tabhi hamari second cheez ho aur second cheez complete ho tabhi hamari third cheez ho.
+[47:36] Speaker 2: Kyunki ye bhi toh ho sakta hai ki color change karne mein kuch error aa jaaye. Matlab color change karna kisi cheez ka bahut basic operation hota hai JS ke andar.
+[47:42] Speaker 2: Ho sakta hai hum koi bahut hi complex operation kar rahe ho. Jaise database ke andar hum yahaan pehla data add kara rahe hain.
+[47:46] Speaker 2: Phir hum yahaan doosra data add kara rahe hain. Phir hum yahaan teesra data add kara rahe hain ek second baad.
+[47:49] Speaker 2: Agar pehla data hi add nahi hua toh humein nahi karaana doosra data. Humein nahi karaana teesra data.
+[47:53] Speaker 2: Toh isiliye first cheez hoti hai, second cheez hoti hai. Usi ke upar kayi baar third cheez bhi dependent hoti hai.
+[47:57] Speaker 2: Jaise yahaan par color change ek doosre ke upar dependent hai. Toh isiliye woh dependency dikhaane ke liye hum callbacks ka use karenge.
+[48:02] Speaker 2: Toh yahaan par hum ek call back daal sakte hain jisko hum naam de denge next color. Next color kya hai?
+[48:09] Speaker 2: Next ya ise next color change keh lete hain. Next color change actually ek function hai.
+[48:14] Speaker 2: Ab jaise hi hamara first color change ho jayega yahan par. Uske baad hum kya karenge?
+[48:17] Speaker 2: Next color change ko call lagayenge. Yaani hamara pehla color change hoga tabhi hum apne next color change ko call lagayenge.
+[48:23] Speaker 2: To humne change color ke andar ek callback ko add kar diya. To ab hum change color ko call lagayenge red color ko change karne ke liye.
+[48:29] Speaker 2: Itne part ko hum hata lete hain. To ab hum chahte hain jaise hi red color change ho jaye waise hi ab hum ek aur callback pass karte hain jo execute ho jaye.
+[48:35] Speaker 2: Us callback mein kya ho? Us callback mein hamara orange color aa jaye ek second baad.
+[48:38] Speaker 2: To hum yahan par ek callback bana sakte hain ek arrow function ki help se. Aur is callback ke andar hum change color pass kar denge orange.
+[48:44] Speaker 2: Aur orange kitne second baad hona chahiye? Ek second baad.
+[48:46] Speaker 2: Itne part ko abhi ke liye hata lete hain. Is code ko samajhte hain.
+[48:49] Speaker 2: Humne ek change color function bana diya jiske teen arguments hain.
+[49:21] Speaker 2: Sabse pehla hamara kaun sa color hona chahiye? Delay hona chahiye.
+[49:23] Speaker 2: Aur ek baar color change ho gaya to next color kaun sa karna hai? To setTimeout se woh kya karega?
+[49:27] Speaker 2: Jitna bhi delay humne diya hai us time ke baad hamara color change kar dega aur fir next color change ke liye call laga dega. Ab yahan par change color mein humne pass kar diya ki ek second baad hamara red color kar do.
+[49:36] Speaker 2: Aur jaise hi red color complete ho jaye fir is callback ko execute kara dena. Yeh callback kya kehta hai?
+[49:40] Speaker 2: Ki ek second baad color ko hamare ko orange kar do. Ab yahan par ek aur condition laga dekhte hain ki agar hamari next color ki value next color change ki value lets suppose false hui to us case mein hame execute nahi karana.
+[49:50] Speaker 2: Jaise orange ke andar hum koi callback nahi de rahe abhi. Callback sirf kahan par hai?
+[49:53] Speaker 2: Callback is sirf red color wale function call ke andar hai. Isko kar lete hain save and refresh.
+[49:57] Speaker 2: To pehle color red hoga uske baad color hamara orange hoga. To is tarike se hamare callback kaam karenge.
+[53:02] Speaker 2: To yahan humne kya kiya? Humne nesting kar di.
+[53:04] Speaker 2: Ab yeh to humne orange change kara liya. Par hum chahte hain orange ke change hone ke baad hamare paas color ab green aa jaye.
+[53:09] Speaker 2: To uske liye orange ke andar hum apna callback add kar sakte hain. Yeh humne callback add kar diya.
+[53:13] Speaker 2: Aur callback ke andar hum ise call laga denge change color for green. Kitne time baad?
+[53:18] Speaker 2: Ek second baad. Isko kar lete hain save.
+[53:20] Speaker 2: To yahan par is code ka matlab yeh hai ki ek second baad color red kar do. Jaise hi color red ho jaye uske ek second baad color orange kar do.
+[53:26] Speaker 2: Jaise hi orange ho jaye uske ek second baad color ko green kar do. Aur yeh kaise possible ho pa raha hai?
+[53:30] Speaker 2: Is callback ki madad se. Isko kar lete hain save, refresh.
+[53:33] Speaker 2: To pehle color red hua, phir orange hua, phir green hua. Is tarike se agar hamein bahut sare colors karne hain.
+[53:38] Speaker 2: Let's suppose hum ek aur callback laga lete hain ek aur color change karne ke liye. To is baar hum change color ko call lagayenge to change our color to yellow.
+[53:47] Speaker 2: And yeh bhi ho jaye hamara ek second baad. Comma kar lete hain yahan par save, refresh.
+[53:52] Speaker 2: To is baar color pehle red hoga, phir orange hoga, phir green hoga, phir hamara yellow hoga. And is tarike se bahut sare aur nesting aa sakte hain.
+[53:58] Speaker 2: Lets suppose hamein 10 kaam karwaane hain ek saath. Ab 10 color change toh main aapko nahi dikhaaungi.
+[54:01] Speaker 2: But haan, ek aur color change kar lete hain ki is baar call back ke andar change color ko call ho jaaye for our color pink ya blue keh dete hain. Kitne second baad?
+[54:10] Speaker 2: Ek second baad. Save, refresh.
+[54:12] Speaker 2: Toh pehle red ho gaya, phir orange ho gaya, phir green ho gaya, phir yellow ho gaya, phir blue ho gaya. Ab aapko dekhkar lag sakta hai ki yeh toh hum bahut stupid si cheez kar rahe hain.
+[54:19] Speaker 2: Matlab yeh bahut hi random ek cheez hai aur isko is tareeqe se nesting tareeqe se karaane ki zaroorat hi nahi hai. Bahut simple tareeqe se ek-ek line, ek-ek line hum set timeout kar sakte hain.
+[54:27] Speaker 2: Par kayi baar programming ke andar is tareeqe ki situations bahut baar hamein dekhne ko milti hain. Yaani yahaan par color change mein hamein thoda sense nahi bana raha hoga ki kyun hum is tareeqe se nesting kar rahe hain.
+[54:35] Speaker 2: Kyun hum is tareeqe se ek code ke andar itne saare call backs ko add kar rahe hain. Par programming ke andar jab hum API calls karna start karenge, jab hum database ke andar data ko add karaana start karenge, toh is tareeqe ka code hamein baar-baar dekhne ko milega.
+[54:46] Speaker 2: Aur yahaan par ho kya raha hai? Yahaan par call backs ke andar nesting ho rahi hai.
+[54:49] Speaker 2: Yeh ek call back hai. Isi ke andar ek aur call back aa gaya.
+[54:52] Speaker 2: Isi ke andar ek aur call back aa gaya.
+[56:16] Speaker 2: Ya isi ke andar ek aur call back aa gaya. Toh kya ho raha hai yahaan par?
+[56:19] Speaker 2: Yahaan par hamare call backs ki nesting ho rahi hai. And is code ko agar hum dhyan se dekhein toh yeh itna accha code nahi hai.
+[56:25] Speaker 2: Matlab yeh code work kar raha hai. Par agar dekhkar hamein is code ko samajhna ho ki idhar chal kya raha hai toh hamein bahut zyaada confusion ho sakta hai.
+[56:30] Speaker 2: Isiliye yeh jo call backs ki nesting hoti hai isko hum callback hell kehte hain. Toh yeh jo phenomena hota hai isi ko hum callback hell kehte hain.
+[56:36] Speaker 2: Aur callback hell ek actual problem hai call backs ke saath. Yaani jab bhi hum asynchronously javascript ke saath abhi kaam karne ki koshish kar rahe hain aur agar hum woh kaam with call backs karte hain aur wahaan hum bahut saari nesting kar dete hain jo yahaan par toh itni sense nahi bana rahi nesting par actually hoti hai is tareeqe ki nesting codes mein aap agar production level ka code dekhoge jo actual websites ke andar likha jaata hai wahaan par isi tareeqe ki calls hamein kayi baar
+[56:54] Speaker 2: dekhne ko milengi jinko hamein samajhna padega jin par hamein time lagana padega to aise cases mein callback hell naam ki cheez exist karti hai. Ab callback hell programming ke andar ek real cheez hai aur isse bachne ke liye Javascript ke andar kai-kai cheezein invent hui hain. Kai-kai cheezein bani hain jo hamein callback hell se bachati hain.
+[57:08] Speaker 2: to inhi cheezon se bachne ke liye hum promises naam ki cheezon ko use karte hain. Hum async and await keyword jaisi cheezon ko use karte hain.
+[57:15] Speaker 2: to in cheezon ke baare mein detail mein ab hum padhne waale hain ki promises exactly hote kya hain. Kaise woh callback hell se hamein kuch had tak bachate hain.
+[57:21] Speaker 2: uske baad hum async aur await in do keywords ke baare mein padhenge jo aur zyada better banate hain hamare programming experience ko. Kyunki is tarike se hum callbacks ke andar nesting karte chale gaye to phir hamein kaafi takleef hogi apne code ko 10 din baad 15 din baad dobaara padhne mein.
+[57:33] Speaker 2: but haan is tarike ka code bhi production ke andar actually exist karta hai. To is code ko dekhkar ghabrana nahi hai.
+[57:38] Speaker 2: basically is code ko thoda sa samajhne ki koshish karni hai ki humne nesting kari callbacks ki kis tarike se cheezein kaam kar rahi hain. Aap chahe to yahan par ek baar pause kar sakte hain.
+[57:44] Speaker 2: achhe khaase 5, 10, 15, 20 minute lijiye. Jitna bhi time hamein lag raha hai is code ko is phenomena ko exactly samajhne ke liye.
+[57:50] Speaker 2: and uske baad ab hum start karne waale hain ki promises exactly hote kya hain aur kaise woh hamein is callback hell waali problem se bachate hain.
+[58:00] Speaker 2: ab next hum baat karne waale hain.
+
+
+
+
+
+
+
+
+
+
+
+
+
+# Understanding Promises and Callback Hell
+
+## Summary
+### Flow Summary
+Lecture mein dikhaya gaya ki nested callbacks se callback hell banta hai, aur saveToDB example ko promises, .then/.catch aur promise chaining se zyada readable banaya gaya.
+
+### Callback example: fake database
+- saveToDB(data) ek fake database function hai jo sirf print karta hai ki data save hua ya nahi.
+- Internet speed random number (1 se 10) hai; speed 4 se zyada ho to data save, warna "weak connection, data not saved".
+- Function mein do callbacks pass kiye: success aur failure, jo speed ke hisaab se call hote hain.
+
+### Callback hell
+- Pehla data save ho tabhi doosra, doosra ho tabhi teesra save karna: isse callbacks nested hote jaate hain.
+    - Example data: "apna college", "hello world", "Shraddha"
+- Kaam simple hai par nested callback wala code bahut confusing ho jata hai; aisi situation real databases aur API calls mein common hai.
+
+### Promises ka concept
+- Promise JavaScript object hai jo asynchronous operation ki eventual completion ya failure aur uski resulting value represent karta hai.
+- Promise ke callback mein do arguments hote hain: resolve (success callback) aur reject (failure callback).
+- Asynchronous function callbacks lene ki jagah new Promise return karta hai; internet speed check promise ke andar hota hai.
+- Promise ki states: pending, fulfilled (resolved) aur rejected; reject hone par error throw hota hai.
+
+### .then() aur .catch()
+- .then() fulfilled hone ke baad kaam karwata hai, .catch() rejected promise ka error pakadta hai (try-catch jaisa).
+- Compact syntax: saveToDB(data).then(...).catch(...), alag request variable ki zaroorat nahi.
+- then mein result aur catch mein error argument milta hai, jaise "Success data was saved" ya "Failure weak connection".
+
+### Promise chaining
+- then ke callback se agla saveToDB promise return karke uspar naya .then lagate hain, nesting ke bina.
+    - data1 saved, phir data2 saved, phir data3 saved
+- Ek single .catch kisi bhi step ke reject hone par error handle kar leta hai.
+- Yeh code callback hell wale code jaisa hi kaam karta hai par zyada compact aur readable hai.
+
+## Transcript
+[2:08] Speaker 1: अब next हम बात करने वाले हैं promises के बारे में। Promises क्या होते हैं, कैसे काम करते हैं, उनके बारे में बात करने से पहले हम एक छोटा सा simple सा example लेंगे callbacks का। यानी एक ऐसी situation लेंगे जिसमें actually callback hell exist करता है, और फिर उस situation को हम कैसे promises से improve कर सकते हैं, उसकी बात करेंगे। अब हमने क्या किया है: app.js के अंदर जितना हमारा code था, उसको हमने कर दिया comment out। अब हम एक नया code लिखेंगे callbacks के लिए। अब इस code के अंदर हम databases का एक छोटा सा concept use करने वाले हैं। Basically databases क्या होते हैं, वो हमने अभी तक cover नहीं किया detail में, but database को अगर हम imagine करना है अभी के लिए, तो हम imagine कर सकते हैं एक folder है हमारे computer के अंदर, जिसके अंदर हम कुछ data save कर सकते हैं। उस folder के अंदर file save कर सकते हैं, photo save कर सकते हैं, कुछ और text वाला data भी save कर सकते हैं। तो हम क्या करेंगे? अपना एक fake database imagine कर लेंगे। यानी हम एक function बनाएंगे, जिसके अंदर कुछ data जाता है, और उस function का काम है database के अंदर data को store कराना। पर ये function actual database के अंदर data को store नहीं कराएगा, सिर्फ print करवाएगा कि data store हुआ है या नहीं हुआ। तो इस function को create कर लेते हैं। Function को हम नाम देंगे save2db। यानी save2database। And इस function के अंदर हम send कर देंगे कुछ data as an argument। अब इस function का काम होता है database के अंदर data को store कराना। Let's suppose data को इसने save करा दिया, और फिर ये print करवा देगा console.log your data was saved। तो ये चीज़ उसने print करवा दी। अब ये जो हमारा database है, ये internet speed पर बहुत depend करता है। तो internet की speed अगर high होगी, तो data save हो जाएगा, और internet अगर slow चल रहा होगा, तो फिर data save नहीं होगा। तो हम एक variable बना लेते हैं, let internet speed। और इसके अंदर हमारी कोई random internet speed आएगी। अब internet speed fix तो होती नहीं है, जो आगे से service provider से आ रही है, वही मिलती है। तो हम random number ले लेंगे, internet speed के लिए, 1 से लेकर 10 तक की range में। तो math.floor math.random into 10 plus 1। तो कोई भी random number हमारी internet speed variable के अंदर आकर save हो जाएगा। अब हमें पता है internet speed अगर fast होगी, तो फिर data save हो पाएगा, slow होगी तो data save नहीं हो पाएगा। तो अगर हमारी जो internet speed है, if internet speed is greater than, let's suppose 4 की speed से अगर ज्यादा है internet की speed, तो उस case में हमारा data save हो जाएगा। यानी उस case में हम print करवा देंगे data हमारा save हो गया। Else बाकी सारे cases में हम print करवा देंगे console.log weak connection data।
+[4:08] Speaker 1:  Not saved। तो अब हमारा ये save2db function हो गया, जो कुछ data लेता है, और फिर internet speed उसके अंदर आती है। Internet speed की value अगर 4 से बढ़ी है, तो उस case में data saved हो जाएगा। Your data was saved के बाद हम data की value भी print करवा सकते हैं, और या फिर हम print करवा देंगे weak connection data save नहीं हुआ। अब इसको execute करके देख लेते हैं। यहाँ पर इसे तो कर देते हैं थोड़ा सा minimize। Console पर हम ध्यान देंगे। यहाँ पर save2db को call लगाएंगे। Let's suppose हमें अपना college को save करवाना है। अपना college हमारा data है। तो enter किया। तो your data was saved। अपना college। तो internet speed obviously fast होगी। दोबारा इस बार weak connection आ गया। इस बार data save हो गया। इस बार data save हो गया। इस बार data save हो गया। इस बार भी data save हो गया। And last में हमारे पास weak connection आ गया। तो इस तरीके से हमारा code काम करेगा। अब हम क्या करेंगे? हम चाहते हैं ये जो जितना भी काम हो, data के save होने के बाद, ये एक function के अंदर हो। मतलब अगर data save हो जाता है, तो उसके बाद हमें कुछ भी काम करवाना होगा। उसके लिए हम callbacks का use करेंगे। जैसे let's suppose हम save2db को call लगाते हैं, और उसके अंदर अपना data pass करते हैं। अपना college। तो इस data को हमने pass कर दिया। इस function के अंदर, और इसे काम हो जाएंगे। Refresh करेंगे। इस बार data save हो गया। इस बार weak connection आ गया। अब हम चाहते हैं कि जैसे ही data save हो जाए, उसके बाद ये printing वाला या जो भी बाकी के काम हैं, उसके बाद हो। Basically जरूरी नहीं है कि data के save होने के बाद हमें सिर्फ कुछ चीज़ print करवानी हो। हो सकता है हमें बहुत सारा काम करवाना हो। तो उसके लिए जो भी काम हमें करवाना है, अगर data save हो गया, तो हम दो callbacks use कर सकते हैं। एक callback को हम नाम दे देंगे success, एक callback को हम नाम दे देंगे failure। कि अगर success हो जाए, data save हो जाए, तो फिर success वाले function को call कर दो, और failure हो जाए, तो फिर failure वाले function को call कर दो। Basically इस line को हटाकर हम यहाँ कर देंगे कि अगर data successfully save हो जाता है, तो success वाले callback को call कर दो। तो यहाँ पर हम एक callback pass कर देंगे। ये हमारा एक callback arrow function है, जिसके अंदर ये वाला काम हो रहा है। मतलब हमारा success वाला जो function है, उसके अंदर ये चीज़ stored है, और जैसे ही यहाँ पर internet की speed अच्छी होगी, तो success execute हो जाएगा। मतलब ये line आकर हमारे पास print हो जाएगी। यही same चीज़ हम यहाँ पर कर सकते हैं, अपने failure के लिए, कि हमने एक failure वाला callback और ले लिया, और यहाँ पर हमारा failure execute हो जाएगा। तो उसे भी हम pass कर देंगे as our callback। तो यहाँ एक और callback आ जाएगा हमारे पास failure के लिए। इसको कर लेते हैं save। तो इतने code को समझने की कोशिश करते हैं। अब हमारा save2database एक function है, जिसके अंदर कुछ data आता है, एक success।
+[5:52] Speaker 1:  और failure का function आता है। फिर internet speed के हिसाब से, अगर internet speed अच्छी है, तो जो भी successfully data save हो जाएगा, उसको हम call कर देंगे। अगर internet speed अच्छी नहीं है, तो failure वाले callback को हम call कर देंगे। और save2database में हमने एक तो data pass कर दिया, अपना college। दूसरा हमने एक callback pass कर दिया, अपना success वाला। तीसरा हमने एक callback pass कर दिया, अपना failure वाला। तो इस तरीके से हम save2database को execute करा देंगे। इसको करते हैं refresh। तो data is not defined। यहाँ पर data is not defined आ रहा है। तो इतने part को हम यहाँ से हटा सकते हैं, save।
+[6:52] Speaker 1:  इसे भी यहाँ से हटा लेते हैं, save and refresh। तो इस बार आ रहा है, your data was saved। नहीं तो weak connection data not saved। इस बार भी weak connection, इस बार your data was saved। तो यहाँ पर दिखा भी देते हैं कि ये मेरा success वाला callback है। This is my success callback, and this is my failure callback। Save refresh। तो इस बार success आ गया, इस बार failure आ गया, इस बार दोबारा failure, फिर success, फिर success। इस बार success, and इस तरीके से failure। तो randomly success आएगी या failure आएगी, वो हमारा ये वाला function decide कर लेगा। तो ये हमने क्या किया? यहाँ पर तो normal हमने एक single data को save कराया। But let's suppose हमारे code के अंदर एक data save हो गया। उसके बाद हम एक और data को save कराना चाहते हैं। तो data अगर first वाला save होगा, तभी हम दूसरे वाले को save कराने की कोशिश करते हैं। First में ही अगर हमें पता चल गया weak connection है, तो दूसरे वाले data को तो हम store ही नहीं कराएंगे। तो इसीलिए first वाले में, जब success आएगा, तभी हम अपने data को store कराएँ। तो basically यहाँ पर इस callback के अंदर, ये जो success वाला callback है, ये execute होगा। तभी हम दूसरे data को save करवाएँगे। तो यहाँ पर भी एक बार ये execute हो गया, तो दोबारा से हम call कर देंगे save2database। Save2database के अंदर अब हम नया data pass करेंगे। Let's suppose हम नया data pass करते हैं, hello world।
+[7:05] Speaker 1:  अब save2db इसके भी success और failure के दो callbacks लेगा। तो दो callback लेगा, तो first callback में यहाँ पर हम print करवा देते हैं। Console dot log success।
+[7:08] Speaker 1:  इसे कह देते हैं success2।
+[7:11] Speaker 1:  Data to saved।
+[7:27] Speaker 1:  And यहीं पर, यानी second function के अंदर, एक और दूसरा callback आ जाएगा, जो होगा हमारा failure का callback। तो यहाँ पर एक और callback आ जाएगा, कुछ इस तरीके से, जिसके अंदर हम print करवा देंगे console.log failure to। और इसे कह देंगे data या weak connection।
+[8:57] Speaker 1:  इसे कर लेते हैं save। तो यहाँ पर इस code को अब एक बार समझने की कोशिश करते हैं, यहाँ क्या हुआ। Basically हमने अपना college को save कराने की कोशिश की। अब ये data अगर save हो जाता है, तो इतना part execute होगा। नहीं होता है, तो weak connection आ जाएगा। Let's suppose data हमारा save हो गया। Data अगर save हो जाता है, तो हम print करवा देंगे data save। उसके बाद दूसरे data को save कराने की कोशिश करेंगे nested form में। क्योंकि पहला data save हो, तभी हम चाहते हैं दूसरा data save हो। इसीलिए success के अंदर लिखा है। तो यहाँ पर ये हमारा दूसरे data के success का callback है, और ये दूसरे data के failure का callback है। इसको कर लेते हैं save। Refresh। तो यहाँ दिखा रहा है, first वाला data भी successfully saved हो गया, second वाला भी। Refresh करेंगे, तो इस बार भी दोनों save हो गए। Refresh करेंगे, तो इस बार first वाले data में ही weak connection आ गया। Refresh करेंगे, दोबारा weak connection। Refresh किया। And basically हमें ऐसा case चाहिए, जिसमें हाँ, ये आ गया। कि first वाला data तो successfully save हो गया, पर second वाले में weak connection हो गया, मतलब internet speed हमारी down चली गई। तो इस तरीके का ये जो case है, इस तरीके की nesting है, ये देखने में अब थोड़ी खतरनाक लगनी start हो गई होगी। तो यहाँ से हमारा callback hell start हो चुका है। Callback hell कैसे? क्योंकि ये एक callback है, और इसी के अंदर nested form में एक और callback आ गया। और यहाँ हम एक और level of database घुसा दें, तो उसमें तो बहुत ज्यादा हमें अच्छे से दिखाई दे जाएगा कि कितना confusing हो जाता है code। Let's suppose हमारा second वाला data अगर save हो जाता है, तो उसके बाद हमें एक और data save कराना है। ये last level है, इससे ज्यादा confusion नहीं करेंगे, but इसको try करते हैं। Second वाला data save हो गया, तो success वाले function के अंदर success वाले callback के अंदर एक और data को save करने के लिए call लगाएँगे। इस बार हमें श्रद्धा को let's suppose save करना है, और श्रद्धा को save करने के बाद एक callback में print करवा देंगे console.log। इस वाली line की एक copy बना लेते हैं। Success3 data3 saved।
+[9:00] Speaker 1:  And एक और callback दे देते हैं failure के लिए।
+[10:25] Speaker 1:  यहाँ पर लिख देते हैं similar चीज failure3 weak connection save। अब ये code और भी ज्यादा confusing हो गया, ये वाला जो पूरा का पूरा code है। हमारा normal function तो same ही है। इस function का कुछ इतना use नहीं है, बहुत simple सा function है हमारा। पर इस call को अगर देखें, तो ये बहुत confusing call है। पर call के अंदर काम हम simple करा रहे हैं। काम basically कह रहे हैं, first वाला data save हो जाए, तो दूसरे वाला save करा दो। दूसरे वाला save हो जाए, तो तीसरे वाला save करा दो। बीच में कहीं भी connection stop हो जाता है, तो फिर वहाँ पर stop कर जाओ। सिर्फ इतना काम कर रहे हैं, पर उसको काम करने का जो तरीका है callbacks की form में, वो बहुत ज्यादा confusing है। और ऐसा नहीं है, ये बहुत हमने जबरदस्ती इसको confusing बनाया है। इस तरीके की situation actual real life code के अंदर exist करती है। Databases के अंदर कई बार इसी तरीके से operation perform हो रहे होते हैं। तो यहाँ पर क्या कर रहे हैं? पहला data save हो गया, तो success print करा दिया, फिर दूसरा data save कर रहे हैं, दूसरा data save हो गया, तो success print करा दिया, फिर तीसरा data save कर रहे हैं, तीसरा data save हो गया, तो success print करा दिया। कहीं भी अगर नहीं save हुआ, तो हमने failure के callbacks pass कर दिए हैं। अब इसे save कर लिया, refresh कर लिया। ये क्या case आया? तीनों successfully save हो गए। Refresh करेंगे, इस बार पहला ही fail हो गया। Refresh करेंगे, तीनों successfully save। Refresh करेंगे, पहले दो तो successfully save हो गए, तीसरे में हमारे पास weak connection आ गया। Refresh करेंगे, तीनों successfully save। इस तरीके से refresh करेंगे, तो ये वाला case दोबारा दो success, एक failure। तीनों success, दो success, एक failure। पहला success हो गया, दूसरे में ही fail हो गया। तो इस तरीके से कई सारे हमारे पास cases आएँगे, depending upon this callback situation। ये तो हो गया callback hell, यानी इस code को अगर हम समझने की कोशिश करें, as a beginner अगर हम इसको देखें, तो ये बहुत ज्यादा confusing code है, और अगर आपको इस code को समझने में थोड़ा सा extra time लग रहा है, तो बिल्कुल भी परेशानी वाली बात नहीं है, completely।
+[10:47] Speaker 1:  Natural है। अब ऐसी ही callback hell वाली situations से बचाने के लिए हमें हमारे पास आते हैं promises। Promises क्या होते हैं? Promises हमारी एक JavaScript की object होती है। तो promise basically JavaScript के अंदर एक object होती है। और ये object represent करती है eventual completion या failure of an asynchronous operation and its resulting value। यहाँ हमने क्या create किया है?
+[12:15] Speaker 1:  Basically हमने asynchronous situation create की है कि एक काम अगर हो पा रहा है, तभी दूसरा काम होगा, तो काफी सारी चीजें एक दूसरे पर dependent हैं। काफी सारा logic एक दूसरे पर dependent है। तो वैसी ही situation को हम asynchronous कह देते हैं। तो जैसे real life में हमारे पास promises होते हैं। Promise क्या होता है? एक वादा होता है जो एक विश्वास पे चलता है। अब promise हम किसी को दे सकते हैं, पर वो promise eventually complete होगा या नहीं होगा, उसका हमें नहीं पता होता। तो इसीलिए promise object represent करता है eventual completion या failure। मतलब promise हमने बोल तो दिया, अब या तो उस promise का क्या मतलब है? या तो वो चीज complete हो रही होगी, या फिर वो चीज नहीं complete हो रही होगी। पर promise तो हमने दे दिया ना। तो वैसे ही JavaScript के अंदर एक promise object होता है जो represent करता है कि कोई चीज हमने कह दी, या तो वो चीज आगे जाके complete होगी, यानी success होगी, या फिर वो चीज आगे जाके fail होगी। तो यहाँ पर eventual completion का मतलब है success, कि कोई काम successful होगा, या फिर वो काम आगे जाकर fail होगा। And अगर successful हो गया या fail हो गया, तो क्या error या फिर क्या result हमारे पास आएगा, वो भी resulting value इस object के अंदर store होती है। तो basically हम theoretically क्या करने वाले हैं? हमारा ये जो success है, हमारा ये जो failure है, इन सबको हम promises की help से execute करने वाले हैं। और जब हम promises को use करेंगे, तो इतने level of nesting, इतना confusing नहीं रहेगा code। Obviously थोड़ा सा confusing रहेगा, पर ये जो ज्यादा confusion है, ये हमारे code से हट जाएगा। अब promises के अंदर जो हमारी promise object होती है, सबसे पहले तो ये हमेशा याद रखना है, promise क्या है? Promise हमारी एक object है। Promise object के अंदर हमारे पास दो चीजें होती हैं, resolve and reject। Promise के अंदर resolve basically है हमारा success वाला callback, और reject है हमारा failure वाला callback। हम इनको success and failure भी बोल सकते हैं, but generally promises के अंदर हम इन्हें resolve and reject बोलते हैं। तो हम क्या करेंगे?
+[15:17] Speaker 1:  हमारा जो function है, normal function जो कुछ भी काम कर रहा है, ये कौन सा function है? ये हमारा asynchronous function है। Asynchronous function कहने का मतलब है कि इस function का क्या final output आएगा, वो अभी dependent है काफी सारी चीजों पर। जैसे हमारा ये save to database वाला function है, ये internet speed पर बहुत ज्यादा depend करता है, तो इसको हम एक तरीके से asynchronous function मान सकते हैं। तो हमारा जो asynchronous function होता है, उसके अंदर इस तरीके से callback लेने की बजाय, हम क्या करते हैं? इस asynchronous function से अपनी इस promise object को return कर देते हैं। यानी हमारा function अब काम करवाने की जगह, एक object return कर देगा। तो इसी का हम एक version बनाते हैं, इसको कर लेते हैं copy। And इसे यहाँ कर लेते हैं paste, and ऊपर वाले code को हम कर देते हैं comment out। यहाँ पर ये जो हमारा save to database function है, इसके अंदर अब हम सिर्फ data लेंगे। और कोई value हम इसके अंदर नहीं लेने वाले, and ये success and failure को हम हटा देते हैं। अब ये code क्या करेगा? अब ये code हमारा एक नया promise send करेगा। मतलब internet speed तो अभी भी calculate होगी, पर अब यहाँ पर ये code return करेगा एक new promise। तो यहाँ पर कई सारे syntax हमें नया देखने को मिलेगा, तो उस syntax में confuse नहीं होना। बस एक-एक चीज का मतलब हमें समझने की कोशिश करनी है कि अब ये जो function है, ये एक promise return करेगा। अब ये हो सकता है promise के अंदर success भी हो सकती है, चीजें fail भी हो सकती हैं, पर इसने अपनी तरफ से वादा कर दिया कि कुछ ना कुछ output तो तुम्हें दूँगा। तो इसने एक नया promise return कर दिया, जिसके अंदर एक callback होगा। इस promise object के अंदर हम एक callback रखेंगे, और इस callback में दो values हो सकती हैं। या तो success हो सकता है, या फिर failure हो सकता है। मतलब save to database वाला ये function या तो success return कर सकता है, या फिर failure return कर सकता है। In fact, इस internet speed को भी हम यहीं ले आते हैं। मतलब अब हमारा save to database function कुछ नहीं कर रहा, सिर्फ एक promise return कर रहा है, जिसके अंदर success भी हो सकता है, failure भी हो सकता है। तो उसके अंदर हम internet speed define करेंगे। अगर हमारी जो internet speed है, that is greater than 4, तो उस case में तो success ही होगा। तो उस case में हमारा जो success वाला function है, उसको हम execute करा देंगे। Else हमारे failure को हम execute करा देंगे। तो इस तरीके से अब हमारा जो save to db function है, वो भी एक promise return कर रहा है। Save to database को ये नहीं पता कि promise के अंदर success execute होगा या failure execute होगा, उसे बस ये पता है कि हाँ, मुझे कुछ तो execute कराना ही है दोनों में से, कुछ तो काम करना ही है। तो promise तो मैं कर ही देता हूँ कि हाँ, मैं तुम्हारा काम करूँगा। अब वो काम finally हो पाएगा या नहीं हो पाएगा, उसमें failure आ जाएगी, वो उसे नहीं पता। तो ये हमारा save to database function हो गया। अब हम क्या करेंगे? इस पूरे code को, ये जो हमने किया था पहले callbacks की help से, इस पूरे code को promises से optimize करने की कोशिश करेंगे। तो हम call लगाएँगे अपने save to db function को। Let's suppose save to database के अंदर सबसे पहले हमें कोई data करना है, अपना college data हमें जो है, उसको save कराना है। अब जब हम save to db को call लगाएँगे अपना college के लिए, तो वो क्या return करेगा? वो हमें एक promise return करेगा। और इस promise को हम print भी करवा सकते हैं। In fact, यानी यहाँ पर call करेंगे अपने save to db function को, और इसके अंदर अपना college या कुछ भी data है, उसको send करेंगे। जैसे ही enter करेंगे, हमारे पास क्या है return होकर? एक promise return होके आया। Promise को expand करेंगे, तो एक object है, object के अंदर promise की एक state है। क्या state है? यहाँ पर fulfilled आ रही है, कि promise complete हो चुका है। अब promise के अंदर fulfill होकर क्या काम हुआ है, क्या नहीं हुआ, वो हमें नहीं पता, कि result अभी undefined दिखा रहा है। तो basically result को define करने के लिए, हम success के अंदर बोल सकते हैं कि data was saved, तो इसे हम कह देते हैं success। And यहाँ पर हम कह देते हैं failure, इसे हम कह देते हैं weak connection। Save refresh। तो इस बार दोबारा से database के अंदर add करेंगे, तो इस बार promise क्या दिखा रहा है? Promise दिखा रहा है fulfilled, और result में क्या आ रहा है?
+[15:28] Speaker 1:  Success, data was saved। दोबारा data को save कराएँगे, तो इस बार भी data save दोबारा data को save कराएँगे। इस बार हमारे पास weak connection आया। इस बार weak connection आया, तो promise ने क्या return किया? Promise कि इस बार state है rejected। तो state क्या है?
+[16:00] Speaker 1:  किसी भी promise के लिए हमारे पास multiple states हो सकती हैं। एक state promise के लिए होती है, pending, pending state में हमें नहीं पता होता कि अभी promise complete हो गया या नहीं हुआ है, उसकी final state क्या है। तो एक तो होता है pending कि हमें नहीं पता। एक state हमारे पास आ जाती है rejected। Rejected का मतलब है कि promise हमारा reject हो गया, जो काम हमें करना था, उसके अंदर कोई error आ गया। तो ये basically हमारी error की या failure की state होती है। तीसरी state हम कह सकते हैं fulfilled, यानी जो भी promise किया था, वो हमने complete कर दिया है। ये fulfilled भी बोल सकते हैं, या इसे हम resolved state भी बोल सकते हैं, कि resolve हो गया promise, complete हो गया promise। तो इन states के बीच में हमारा promise रहता है। इस बार क्या हुआ? Save to database वाला जो promise था, वो reject हो गया। Reject में क्या result आया?
+[16:14] Speaker 1:  Failure, weak connection। और उसी result की वजह से हमारे पास ये error भी आ गया। Error क्यों आया? Weak connection वाला error आ गया, promise की वजह से। तो इस तरीके से promises दो तरीके से complete हो सकते हैं। या तो वो fulfill हो जाए, complete हो जाए promise। Data return हो जाए ढंग से। या फिर वो promise reject हो जाए, और हमारे पास कोई error आ जाए। तो अब ये function क्या कर रहा है?
+[16:46] Speaker 1:  अब ये function हमें promise return कर रहा है। और इस promise के basis पर हम अपने आगे के काम करवा सकते हैं। अब generally हम यहाँ पर ये जो success and failure वाले functions होते हैं, इनको success and failure नहीं बोलते। इन्हें हम resolved and reject बोलते हैं। और हर नई promise object के अंदर, जो भी हमारी नई object बनती है, उसके अंदर जो हमारा callback होता है, उसके अंदर ये दोनों callbacks, यानी ये दोनों arguments हमेशा होते ही होते हैं। तो ये हमारा resolve हो जाएगा। ये हमारा reject हो जाएगा, save and refresh। तो इस बार call लगाएँगे, तो ये हमारा promise हो गया। Fulfilled, success, data was saved, and इस तरीके से इस बार हमारे पास error आ गया, weak connection का।
+[17:11] Speaker 1:  अपने methods भी होते हैं। तो promise के अंदर हम दो methods को बहुत ज्यादा frequently use करते हैं। इनमें से पहला method होता है हमारा then method, and दूसरा method होता है हमारा catch method। Basically अगर हमारे पास कोई भी promise है, तो उस promise की अपनी एक state होगी। अगर उस promise की state है कि वो promise fulfill हो चुका है। Fulfill यानी promise complete हो चुका है, या फिर promise हमारा reject हो चुका है। तो अगर हम चाहते हैं कि fulfill होने के बाद कुछ काम हो, तो उसके लिए हम then method का use कर सकते हैं। यानी promise.
+[17:55] Speaker 2: उस पॉइंट के बाद, अब तुम अपना काम शुरू करना। AJS तुम्हें खत्म कर लूंगा, उसके बाद तुमको करना रहेगा क्या करना रहेगा? हाँ, वही। मिसिंग वेस्ट करना रहेगा। ठीक। तुम ज्यादा रेस्ट नहीं करोगे बैठ के। मिसिंग वेस्ट मतलब साथ में कर रहे होंगे। ठीक? क्योंकि उसमें मुझे रिग्रेशन दिखाना रहेगा। ठीक है?
+[18:09] Speaker 3:  And the target being be clear that in your mind per day कलेक्शन खत्म करना है। Understood? And.
+[18:52] Speaker 3:  No ना नहीं, कुछ नहीं। ठीक? Ask for the target हम भले ही around सोच के रखते हैं कि जनवरी लास्ट तक WR आ जाएगी, maybe थोड़ा और आगे extend हो जाए, but मैं चाहता नहीं हूँ extend हो जाए क्योंकि होने को तो August last तक हो जाना चाहिए था पूरा खत्म। Like technically अगर ठीक से किया होता तो शायद नवंबर में हो गया होता। साल दिसंबर आ गया। जनवरी last। उसका करने का तरीका बस इतना ही है करने का तरीका बस इतना ही है and per day कलेक्शन कर रहे होंगे। And.
+[18:57] Speaker 3:  जो रिग्रेशन मैं question निकाल दूंगा वो करने रहेंगे। बस उससे ज्यादा कुछ नहीं करना रहेगा।
+[19:31] Speaker 2:  What next?
+[19:35] Speaker 1:  Start then. And अगर। काम हो, तो उसके लिए हम then method का use कर सकते हैं, यानी promise.
+[19:52] Speaker 1: then। And अगर reject होने के बाद हम चाहते हैं कुछ काम हो, तो उसके लिए हम catch method का use कर सकते हैं। Catch क्यों है? अब हमने already tried catch के बारे में पढ़ा था पहले। Try catch block क्या करता था? Try यानी हम किसी भी जो भी error हो सकता है, उसको देखने की कोशिश करते हैं, और catch errors को catch करता है। तो जब भी promise reject होता है, वो क्या throw करता है?
+[20:13] Speaker 1:  वो एक error throw करता है। तो जब भी हमारे पास कोई error आ जाता है, उसी की वजह से एक promise reject हो जाता है। तो ये catch क्या करता है? ये catch उस promise के rejected error को catch करने की कोशिश करता है, और then क्या करता है? Fulfilled होने के बाद अगर हमें कुछ काम करवाना है, तो उसको करवाता है। जैसे यहाँ पर हमने save to database को call लगाने की कोशिश की है, उसके अंदर कुछ data pass किया है, और फिर वो जो promise return होकर आया है, उसको हमने एक request के अंदर save करवा लिया है। अगर जो हमारी request है, request क्या है?
+[20:31] Speaker 1:  Basically एक promise है। अगर हमारी request successful हो जाती है, तो उसके बाद हम क्या कर रहे हैं? Print करवा रहे हैं promise resolved। और अगर fail हो जाती है, तो उसके बाद हम print करवा रहे हैं promise rejected। तो यही same चीज़ यहाँ पर करने की कोशिश करते हैं। हम save to database के अंदर call लगाएँगे, और जो भी promise return होकर आएगा, इस promise को हम कह देते हैं request। ये request क्या है?
+[20:53] Speaker 1:  ये जो हमारी request है, this is a promise object। हम चाहें तो सबसे पहले अपनी request को console.log करके print करवाने की भी कोशिश कर सकते हैं। इसको कर लेते हैं। Save and refresh। तो इस बार promise में failure आ गया, इस बार promise में success आ गया। अब यहाँ पर क्या करेंगे? इस request के ऊपर operations को perform करते हैं। Request के अंदर एक हमारा then method है। Then method क्या करता है? खुद एक callback लेता है। और।
+[21:24] Speaker 1:  और callback के अंदर हम कोई काम करवाते हैं। Let's suppose जैसे ही हमारी request complete हो जाए, वैसे ही इसके callback में हम pass कर दें console.log।
+[22:23] Speaker 1:  Promise was resolved। Resolved यानी complete हो गया, या fulfilled बोल सकते हैं। और इसी के साथ में यहाँ पर .catch लिखकर, मतलब आपने notice किया होगा, मैंने दोबारा request.then नहीं लिखा, मैंने यहाँ पर .catch लिख दिया सीधा। इसी तरीके से हम syntax को लिखते हैं promise के। तो .catch में हम दोबारा से एक और नया callback pass करेंगे। ये कह सकते हैं हमारा एक तरीके से success वाला callback है, ये हमारा failure वाला callback है। इस बार हम console.log कर देंगे promise was rejected। इसको कर लेते हैं save and refresh। तो इस बार print आ रहा है promise was resolved, इस बार resolved, इस बार promise was rejected। तो इस बार error print नहीं हो रहा, मतलब हमारा promise print नहीं हो रहा। वो error इसलिए print हो रहा था क्योंकि वो promise के अंदर था। हमने क्या किया है? अगर request complete हो जाती है, तो promise was resolved, और हम चाहें तो अपने promise को भी print करवा सकते हैं। तो यहाँ पर promise नहीं, यहाँ पर request को print करवा लेते हैं, and same चीज़ यहाँ पर हम अपने request को print करवा लेंगे, save refresh। तो इस बार promise was rejected, rejected के अंदर ये हमारी promise object थी, जिसके अंदर result क्या आया? Failure weak connection। And इस बार क्या आ गया?
+[22:40] Speaker 1:  Promise was resolved, and promise के अंदर result में आया success, data was saved। अब इस same code को लिखने का एक और compact version ये होगा कि यहाँ पर request नाम का variable बनाने से अच्छा है, हम क्या करें? Directly इस function को call लगाएँ, और इस function को call लगाने के बाद जो भी हमारे पास return होगा, हमें पता है ये हमारे पास promise return होगा, उसके ऊपर हम इस .
+[23:31] Speaker 1: then operation को perform करें। And उसी के ऊपर हम .catch operation को perform करें, save करेंगे, तो कुछ इस तरीके से हम अपने syntax को लिखते हैं कि हमने यहाँ पर अपने function को call लगाई, function को call लगाने के बाद यहाँ पर क्या आ जाएगा? हमारा promise object आ जाएगा। Promise object पर हम .then वाला method लगा देंगे, और .catch वाला method लगा देंगे। Save किया, refresh किया, तो दोबारा से इसे refresh करते हैं, तो promise was rejected, और अब यहाँ से इस request variable को भी हम हटा देते हैं, तो ये हट गया। इसे कर लेते हैं save refresh। तो इस बार promise was resolved, promise was resolved, resolved, and इस बार promise was rejected। तो इस तरीके से थोड़ा सा और compact version आ गया हमारी same function को call करने का। And इस बार चीज़ें थोड़ी सी ज्यादा understandable हैं कि अगर हमारा data save हो जाता है। Basically इसको पढ़ें तो क्या समझ आ रहा है? अगर save to database में data हमारा save हो जाता है, then then मतलब फिर। फिर क्या करो? ये चीज़ कर दो। नहीं तो catch करके क्या कर दो? ये काम कर दो। अब with the help of promises तो हम एक improved version की बात करेंगे।
+[24:31] Speaker 1:  Next चीज़ जिसकी हम बात करने वाले हैं, ये है हमारा promise chaining। Promise chaining basically क्या है? एक के बाद एक के बाद एक बहुत सारे promises को chain करना। Basically जब हम बहुत सारे thens को use करते हैं, ये हमारा first then हो गया, ये हमारा second then हो गया, या हम बहुत सारे multiple thens use कर सकते हैं, तो उसे हम promise chaining कह देते हैं। तो promise chaining से हम क्या करेंगे? जो काम अभी तक database में हम callback से करा रहे थे, callback से कौन सा काम करा रहे थे? पहला data अगर save हो जाता है, तो उसके बाद दूसरा data save करा दो। दूसरा data save हो जाता है, उसके बाद तीसरा data save करा दो। कहीं भी अगर weak connection आ जाता है, let's suppose first data save हो गया, second में weak connection आ गया, तो यहाँ पर stop कर जाओ, यानी रुक जाओ। तो इस तरीके का जो हम काम करवा रहे थे, using callbacks, उसी को अब हम कराएँगे with the help of promises। तो हम एक improved version की बात करेंगे। तो हमें क्या करना है? जब हमारा first data save हो जाए, तो तब हम अपने second data को save करवाएँगे। तो first data कब save हो रहा है? जब then function के अंदर हम आ गए, मतलब first data save हो गया, तभी तो हम .then के अंदर आएँगे। And उसके बाद हम print करवा रहे हैं promise was resolved। तो यहाँ पर print करवा देते हैं data1 saved। या फिर इसे ले आते हैं front पर, लिख देते हैं data1।
+[30:18] Speaker 1:  Saved। तो जैसे ही data1 save हो जाएगा, उसके बाद हम दोबारा से save to db को call करेंगे। तो दोबारा से save to db को call किया। इस बार हम database के अंदर print करवा रहे हैं hello world। And let's suppose ये जो हमारा hello world है, ये भी अपने आप में एक promise को return करेगा। अब ये जो function है, ये जब promise को return करेगा, तो उस promise की भी different states हो सकती हैं। तो इस case में भी या तो promise resolve हो सकता है या rejected हो सकता है। तो या तो हमारा then वाला method execute होगा, या फिर हमारा catch वाला method execute होगा। अब promise chaining के अंदर then and catch के लिए हमें already पता है कि हमारा try and catch कैसे काम करता है। हमारे पास multiple tries होते हैं, और हम एक single catch रखते हैं। Generally programming के अंदर जब हमने try catch की बात की थी, तो हम multiple tries रख सकते हैं, और उसके ऊपर हम एक single catch लगाते हैं। उसी तरीके का syntax हम यहाँ पर follow करेंगे कि अगर हमारा data, database के अंदर saved हो गया, number 2 वाला data, तो उसके ऊपर हम एक और .then function लिख सकते हैं, method लिख सकते हैं, और उसके अंदर हम एक callback pass कर देंगे। इस callback के अंदर हम print करवा देंगे हमारा data2 was saved। पर अगर ये चीज़ नहीं work करती, यानी second वाला data store नहीं हो पाता, second वाला जो promise है वो reject हो जाता है, तो उस case में यही वाला single catch ही उस error को catch कर लेगा। यानी हमें अलग से catch की जरूरत नहीं है। अगर second वाला data database के अंदर store हो जाता है, तो फिर ये execute होगा, नहीं होता तो ये हमारा catch execute होगा। इसको एक बार करते हैं save। तो इस तरीके का code हमारे पास आएगा। इस code को दोबारा एक बार देख लेते हैं कि हम first data save करवाएँगे। अगर data save हो गया, तो ये print हो जाएगा। यहाँ से भी promise was resolved को थोड़ा सा हटा लेते हैं। और फिर हम second data save करवाएँगे। Second data save हो गया। Then ये print हो जाएगा। और अगर दोनों में से कुछ भी नहीं हुआ, एक में भी error आ गया, तो फिर उस error को catch कर लेंगे और यहाँ पे print करवा देंगे promise was rejected। या फिर इस बार हम कह सकते हैं, या promise was rejected ठीक है, save refresh। तो इस बार क्या हुआ, data1 भी save हो गया, data2 भी save हो गया। Refresh करेंगे, data1 data2 saved। Refresh करेंगे, first वाले में ही आ गया promise was rejected। दोबारा refresh करेंगे, data1 data2 refresh refresh। Basically हाँ, ये एक case आ गया जिसमें first वाले case में तो data1 save हो गया। लेकिन second वाले case में हमारे पास promise failure आ गया, weak connection आ गया। अब यहाँ पर हम एक और improved तरीके से इस same code को लिख सकते हैं। यानी जो चीज़ हमने बात की conceptually, जिस चीज़ की बात की, उसको एक और improved तरीके से लिख सकते हैं कि ये जो मेरा then function है, ये पहले तो क्या करेगा, data1 को save करा देगा। तो data1 हमारा save हो जाएगा। उसके बाद ये second data को save कराने की कोशिश करेगा। अब second data को जब save कराने की कोशिश करेगा, जो भी promise यहाँ पर आएगा, वो promise return हो जाएगा। किसके पास return हो जाएगा? ये जो then method है, यहाँ से इसके callback से return हो जाएगा। तो यहाँ पर मेरा promise return होकर आ जाएगा। And फिर जो हमारा इस then method का output होगा, then method का क्या output होगा? then method का output होगा
+[30:19] Speaker 3:  ठंडा है।
+[30:22] Speaker 1:  मेरा second promise। तो उसके ऊपर result के ऊपर हम दोबारा से
+[30:26] Speaker 2:  इंटरव्यू कर देंगे।
+[31:21] Speaker 1:  .then को implement कर देंगे with a callback, जहाँ हम print करवा देंगे console.log data2 saved। ये हो गया save। अब ये इसी चीज़ को हम promise chaining कहते हैं। अभी तक हमने क्या किया? सारा का सारा ये जो then वाला, second object वाला काम, हमने इसी then के अंदर कर दिया था। पर then के अंदर ही करते, तो वो nested callback जैसा ही दिख रहा था। पर उसको और improve करने के लिए, एक और version up करने के लिए, हमने इस तरीके का code लिखने का choose किया। और यही code है जिसे हमने अपने improved version के अंदर देखा था। तो यहाँ पर क्या हो रहा है? एक promise second promise object return हो रही है। तो ये code ज्यादा readable है, and इस code को एक बार read करके देखते हैं। हमें जिस तरीके का code लिखना है, वो ऐसा ही होगा। पहले data को save कराया। अगर वो data save हो गया, तो print करवा दो data1 saved। फिर दूसरे data को save कराओ, नया promise return कर दो। उसके बाद दूसरा data अगर save हो जाता है, तो print करवा दो data2 saved। नहीं तो कोई भी error अगर आएगा, तो वो catch हो जाएगा यहाँ पर। इसको save कर लेते हैं, reject करेंगे। इस बार error print नहीं होगा। data1 data2 saved। Refresh करेंगे, promise rejected। इस बार आ रहा है data1 saved। पर data2 का जो promise है, वो reject हो गया। Refresh करेंगे, इस बार promise data2।
+[31:38] Speaker 1:  जब save कराने की कोशिश करेगा, जो भी promise यहाँ पर आएगा, वो promise return हो जाएगा। किसके पास return हो जाएगा? ये जो then method है, यहाँ से इसके callback से return हो जाएगा। तो यहाँ पर मेरा promise।
+[32:08] Speaker 3:  हाँ।
+[32:15] Speaker 3:  तुम जहाँ हो,
+[32:39] Speaker 1:  Promise return होकर आ जाएगा। And फिर जो हमारा इस then method का output होगा, then method का क्या output होगा? then method का output होगा मेरा second promise।
+[33:32] Speaker 1:  तो उसके ऊपर result के ऊपर हम दोबारा से .then को implement कर देंगे with a callback, जहाँ हम print करवा देंगे console.log data2 saved।
+[33:33] Speaker 3:  तू सीट हो गया।
+[33:49] Speaker 1:  ये हो गया save। अब ये इसी चीज़ को हम promise chaining कहते हैं। अभी तक हमने क्या किया? सारा का सारा ये जो then वाला, second object वाला काम, हमने इसी then के अंदर कर दिया था। पर then के अंदर ही करते, तो वो nested callback जैसा ही दिख रहा था। पर उसको और improve करने के लिए, एक और version up करने के लिए, हमने।
+[33:46] Speaker 2:  वर्जन अप कर लीजिए।
+[34:58] Speaker 1:  इस तरीके का
+[34:59] Speaker 2:  है। यही
+[35:00] Speaker 1:  code लिखने का choose किया। और यही code है जिसे
+[35:03] Speaker 2:  कोड है जिसे हमने अपने इंप्रूव्ड वर्जन के अंदर देखा था। क्या हो रहा है?
+[35:11] Speaker 1:  हमने अपने improved version के अंदर देखा था। तो यहाँ पर क्या हो रहा है? एक promise second promise object return हो रही है। तो ये code ज्यादा readable है, and इस code को एक बार read करके देखते हैं। हमें जिस तरीके का code लिखना है, वो ऐसा ही
+[35:14] Speaker 2:  कराया। अगर।
+[35:19] Speaker 1:  होगा। पहले data को save कराया। अगर वो data save हो गया, तो print करवा दो data1 saved। फिर दूसरे data को save कराओ, नया promise return कर दो। उसके बाद दूसरा data
+[35:20] Speaker 2:  तो प्रिंट करवा दो।
+[35:29] Speaker 1:  अगर save हो जाता है, तो print करवा दो data2 saved। नहीं तो कोई भी error अगर आएगा, तो वो catch हो जाएगा यहाँ पर। इसको save कर लेते हैं, reject करेंगे। इस बार error print नहीं होगा। data1 data2 saved। Refresh करेंगे, promise rejected। इस बार आ रहा है data1
+[35:33] Speaker 2:  हो गया।
+[35:54] Speaker 1:  saved। पर data2 का जो promise है, वो reject हो गया। Refresh करेंगे, इस बार promise data1 का reject हो गया। data1 data2 दोनों save हो गए। तो इस तरीके से multiple cases हमारे पास आ सकते हैं। अब यहाँ पर एक और level up करें। यानी अगर third data को save करवाना हो, तो same चीज़ करेंगे। कि second वाला जो then है, यहाँ से हम return कर देंगे अपना saved2db के अंदर pass करके। Let's suppose इस बार हमें श्रद्धा save करवाना है। तो हम saved2db को call लगाएंगे। और जो भी promise आएगा, उसे हम इस वाले then से return कर देंगे।
+[35:56] Speaker 2:  इस वाली डेट से। अब जो भी प्रॉमिस आएगा, उसे हैंडल करते हैं।
+[36:04] Speaker 1:  अब जो भी promise आएगा, उसे handle करने के लिए हम एक और then बनाएंगे। और ये then क्या करेगा? ये then दोबारा से print करवाएगा console.log data3।
+[36:01] Speaker 2:  ओके।
+[36:08] Speaker 1:  Saved। इसको कर लेते हैं save। And ये वाला जो
+[36:12] Speaker 2:  वो सेम ये।
+[36:20] Speaker 1:  code है, वो same काम कर रहा है जो हमारा ये वाला code कर रहा था। जो हमने callback hel वाला code लिखा था, वो यही code है। ये वाला code and ये वाला code same काम कर रहे हैं। पर ये जो second वाला code है,
+[36:24] Speaker 2:  जो है, ये थोड़ा सा और।
+[36:32] Speaker 1:  जिसमें promises use हो रहे हैं, ये थोड़ा सा और ज्यादा efficient है। कैसे? क्योंकि इसको देखकर थोड़ा सा clear हो रहा है कि चल क्या रहा है। कि पहले database के अंदर first data save करवाओ। अगर data save हो गया, तो फिर print कर दो data saved and फिर second data save करवाओ। जो भी promise आएगा,
+[36:34] Speaker 2:  जो भी प्रॉमिस आएगा, अगर तो प्रिंट कराओगे।
+[36:41] Speaker 1:  अगर वो भी complete हो गया, तो print करवाओ data2 saved। फिर third data save करवाओ। जो भी promise आया, वो complete हो गया, तो print करवाओ data3 भी save हो गया। कहीं भी error आता है, तो print करवाओ promise was rejected।
+[36:43] Speaker 2:  स्ट्रेट फॉरवर्ड के अंदर क्या हो रहा है?
+[36:53] Speaker 1:  तो it is pretty straightforward कि इस code के अंदर क्या हो रहा है। Refresh करेंगे इसको, तो data1 save हो गया। data2 में error आ गया। इस बार data1 में error आ गया। And इस बार हमारे data1 data2 दोनों save हो गए। data3 में error आ गया। And इस बार हमारे data1
+[36:54] Speaker 2:  एरर आ गया।
+[37:07] Speaker 1:  save हो गए। data2 में error आ गया। मैं एक case लाने की कोशिश कर रही हूँ जिसमें तीनों data हमारे successfully save हो जाते हैं। ये रहा। तो data1 data2 data3 तीनों हमारे पास save होकर आ गए। तो इस तरीके से हमारे promises help करते हैं हमें बहुत बड़े से callback hel से उस bulky code
+[37:11] Speaker 2:  कोड से बचाने में ज्यादा।
+[37:12] Speaker 1:  से बचाने में और एक ज्यादा compact, ज्यादा readable code में हमारे basic चीज़ों को, basic operations को।
+[37:27] Speaker 1:  अब next हम बात करने वाले हैं कि जो भी हमारे promises होते हैं, जब भी वो reject या जब भी वो resolve होते हैं, हमेशा promises के अंदर कोई ना कोई data आता है। या तो।
+[43:22] Speaker 2:  अभी हमको क्या करना है? अगर मुझे जैसे टेस्ट करना।
+[60:19] Speaker 2:  वो कुछ वैलिड।
+[60:20] Speaker 1:  वो कुछ वैलिड वोट करने।
+[60:32] Speaker 1:  करने में।
+[60:33] Speaker 2:  अब नेक्स्ट हम बात
+[60:34] Speaker 1:  अब नेक्स्ट हम बात करने वाले हैं कि जो भी हमारे प्रॉमिस
+[60:36] Speaker 2:  करने वाले हैं कि जो भी हमारे प्रोसेस होते हैं, जब भी वो
+[60:36] Speaker 1:  होते हैं, जब भी वो रिजेक्ट या जब भी वो रिजॉल्व होते हैं,
+[60:40] Speaker 2:  रिजेक्ट होते हैं, हमेशा प्रोसेस।
+[61:02] Speaker 1:  हमेशा प्रॉमिस के अंदर कोई न कोई डेटा आता है। या तो वो कुछ वैलिड रिजल्ट हो सकता है, या फिर वो कुछ एरर हो सकता है। हमने ऑलरेडी देख रखा है कि हमारे जो भी प्रॉमिस ऑब्जेक्ट होती है, उसके अंदर या तो कुछ रिजल्ट आता है, या फिर हमारे पास कुछ एरर आता है। अब हम क्या कर सकते हैं? जो हमारा देन फंक्शन होता है, उसके अंदर बाय डिफॉल्ट हम एक आर्गुमेंट ले सकते हैं, और इस आर्गुमेंट के अंदर क्या आएगा? इस आर्गुमेंट के अंदर जो भी हमारे प्रॉमिस के अंदर रिजल्ट आएगा, वो इस आर्गुमेंट के अंदर सेव होगा। इसे थोड़ा सा ज़ूम इन कर लेते हैं, और उसी तरीके से जितने भी देन होंगे।
+[61:37] Speaker 1:  उन सारे देनस के अंदर हम एक रिजल्ट नाम का आर्गुमेंट रख सकते हैं। या इसको हम कुछ भी नाम दे सकते हैं। हमने इसे रिजल्ट नाम दिया है। और कैच के अंदर हम एक एरर नाम का आर्गुमेंट रख सकते हैं, जो हमारे एरर को कैच करेगा, और फिर उस रिजल्ट को हम प्रिंट करवा सकते हैं। एरर को प्रिंट करवा सकते हैं। या फिर एटलीस्ट हमें पता चल जाएगा कि हमारा प्रॉमिस क्यों फेल हुआ। जैसे यहां पर रिजॉल्व के अंदर हमने ये जो मैसेज भेजा है, सक्सेस डेटा वाज़ सेव्ड। यही हमारा रिजल्ट है। और रिजेक्ट के अंदर जो हमने ये मैसेज भेजा है, फेलियर वीक कनेक्शन। यही हमारा एरर है। तो हम क्या करेंगे? देन के अंदर एक रिजल्ट नाम का वेरिएबल बना लेते हैं। और हम डेटा वन सेव्ड के बाद प्रिंट करवाएंगे रिजल्ट को। उसी तरीके से हम।
+[62:37] Speaker 1:  जो हमारे एरर को कैच करेगा, और फिर उस रिजल्ट को हम प्रिंट करवा सकते हैं। एरर को प्रिंट करवा सकते हैं। या फिर एटलीस्ट हमें पता चल जाएगा कि हमारा प्रॉमिस क्यों फेल हुआ। जैसे यहां पर रिजॉल्व के अंदर हमने ये जो मैसेज भेजा है, सक्सेस डेटा वाज़ सेव्ड। यही हमारा रिजल्ट है। और रिजेक्ट के अंदर जो हमने ये मैसेज भेजा है, फेलियर वीक कनेक्शन। यही हमारा एरर है। तो हम क्या करेंगे? देन के अंदर एक रिजल्ट नाम का वेरिएबल बना लेते हैं। और हम डेटा वन सेव्ड के बाद प्रिंट करवाएंगे रिजल्ट को। उसी तरीके से हम इस वाले देन में भी एक रिजल्ट बना लेते हैं। कंसोल डॉट लॉग रिजल्ट। एंड यहां पर भी हम एक रिजल्ट बना लेते हैं। इसे भी हम प्रिंट करवा देंगे। और कहीं भी कैच आ जाता है, तो हम एरर को कैच कर लेंगे।
+[65:13] Speaker 1:  और फिर कंसोल डॉट लॉग से हम अपने एरर को करवा देंगे प्रिंट। इसको कर लेते हैं सेव। एंड रिफ्रेश। तो यहां पर क्या आया? डेटा वन सेव हो गया। फिर हमने सक्सेस का मैसेज है। ये जो हमारा रिजल्ट है, इनफैक्ट यहां प्रिंट भी कर देते हैं कि हम रिजल्ट ऑफ प्रॉमिस क्या है। उसे प्रिंट करवा रहे हैं ताकि हमें क्लियर हो जाए। इसे भी कर लेते हैं कॉपी पेस्ट। पेस्ट। एंड यहां पर पेस्ट। ये इसे कह देते हैं एरर ऑफ प्रॉमिस। सेव। रिफ्रेश। तो डेटा वन सेव हो गया। और प्रॉमिस ने क्या रिटर्न किया? प्रॉमिस ने रिटर्न किया सक्सेस। डेटा वाज़ सेव्ड। उसके बाद दूसरे वाला डेटा में हमारे पास प्रॉमिस रिजेक्ट हो गया। क्या एरर आया? एरर आया वीक कनेक्शन। रिफ्रेश करेंगे। एक और केस ले लेते हैं। डेटा वन सेव हो गया। रिजल्ट में आया सक्सेस। डेटा वाज़ सेव्ड। फिर डेटा टू भी सेव हो गया। रिजल्ट में आया सक्सेस। डेटा वाज़ सेव्ड। डेटा थ्री भी सेव हो गया। रिजल्ट में आया सक्सेस। डेटा वाज़ सेव्ड। इस तरीके की जो सिचुएशन होती है, ये बहुत ज्यादा कॉमन है प्रोग्रामिंग के अंदर। जब भी हम एपीआई को कॉल लगाएंगे। हम चाहते हैं हमारी फर्स्ट कॉल सक्सेसफुल हो। तभी एक सेकंड कॉल जाए। फिर चाहते हैं सेकंड कॉल सक्सेसफुल हो। तभी एक थर्ड कॉल जाए। तो इस तरीके की सिचुएशंस को हम प्रॉमिस की हेल्प से ही कंप्लीट करते हैं। इसको रिफ्रेश करेंगे। इस बार फर्स्ट वाला ही प्रॉमिस रिजेक्ट हो गया। और उस केस में हमारे पास आ गया वीक कनेक्शन। तो इस तरीके से हमने अपने प्रॉमिस चेनिंग सीख ली। हमने सीख लिया प्रॉमिस के अंदर मेथड्स को, देन को, या कैच मेथड को यूज़ कैसे करना है। उसके अंदर हम आर्गुमेंट्स को भी ले सकते हैं, जो हमें इंफॉर्मेशन देंगे कि क्यों हमारा प्रॉमिस रिजेक्ट हो गया, या फिर प्रॉमिस को के सक्सेसफुल होने के बाद क्या फाइनल रिजल्ट हमारे पास रिटर्न होकर आया। हम उसे प्रिंट भी करवा सकते हैं। और हमने ये भी कांसेप्ट देख लिया कि एक के बाद एक के बाद एक, अगर हमें काम करवाने हैं, एक काम सक्सेसफुल हो, तभी दूसरा हो। दूसरा सक्सेसफुल हो, तभी तीसरा हो। एसिंक्रोनस जावास्क्रिप्ट कोड के अंदर। तो उनको हम कैसे प्रॉमिस की हेल्प से करवा सकते हैं। और हमने ये भी देख लिया कि फंक्शंस के अंदर किसी नए प्रॉमिस को अगर रिटर्न करना है, तो एक प्रॉमिस ऑब्जेक्ट को हम रिटर्न कैसे करते हैं। अब।
